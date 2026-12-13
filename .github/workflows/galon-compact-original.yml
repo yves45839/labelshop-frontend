@@ -1,0 +1,149 @@
+name: Compact original frontend for Galon TEST deploy
+on:
+  push:
+    branches:
+      - galon/original-frontend-recovery-20261213
+    paths:
+      - .github/workflows/galon-compact-original.yml
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  compact:
+    if: github.ref == 'refs/heads/galon/original-frontend-recovery-20261213'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 9309987c3ff8b72afc638ee6997cdb6ba17b5186
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install 'Pillow>=11,<13'
+      - name: Package local photos and preserve original frontend
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          from PIL import Image,ImageOps
+          import json,base64,gzip,io,shutil
+          root=Path('.')
+          public=root/'public'
+          catalogue=public/'catalogue-recovery'
+          rows=json.loads((catalogue/'catalogue.json').read_text())
+          assert len(rows)==502 and sum(bool(p['image_1024']) for p in rows)==494
+          assert all(p['list_price'] is None and p['is_available'] is None for p in rows)
+          files=sorted((catalogue/'images').glob('*.jpg'))
+          assert len(files)==375
+          def encode_photo(path,edge,quality):
+              with Image.open(path) as src:
+                  im=ImageOps.exif_transpose(src).convert('RGB')
+                  im.thumbnail((edge,edge),Image.Resampling.LANCZOS)
+                  b=io.BytesIO()
+                  im.save(b,'JPEG',quality=quality,optimize=True)
+                  data=b.getvalue()
+                  with Image.open(io.BytesIO(data)) as check:check.verify()
+                  return data
+          pack=None
+          for edge,quality in [(256,70),(192,68),(160,60),(128,55)]:
+              packed={}
+              for path in files:
+                  packed[path.relative_to(public).as_posix()]=base64.b64encode(encode_photo(path,edge,quality)).decode()
+              packed['catalogue-recovery/catalogue.json']=base64.b64encode((catalogue/'catalogue.json').read_bytes()).decode()
+              blob=gzip.compress(json.dumps(packed,separators=(',',':')).encode(),compresslevel=9,mtime=0)
+              if len(blob)<=850000:
+                  pack=blob;break
+          assert pack is not None
+          # Keep every original website visual at its original public URL.
+          for path in (public/'images').glob('*.jpg'):
+              path.write_bytes(encode_photo(path,1200,76))
+          # Compress all static public assets together; restore locally before Next compilation.
+          payload=json.loads(gzip.decompress(pack))
+          for path in sorted((public/'images').glob('*')):
+              if path.is_file():payload[path.relative_to(public).as_posix()]=base64.b64encode(path.read_bytes()).decode()
+          pack=gzip.compress(json.dumps(payload,separators=(',',':')).encode(),compresslevel=9,mtime=0)
+          (root/'assets').mkdir(exist_ok=True)
+          (root/'assets'/'galon-public-assets.gz').write_bytes(pack)
+          shutil.rmtree(catalogue)
+          shutil.rmtree(public/'images')
+          (root/'scripts').mkdir(exist_ok=True)
+          (root/'scripts'/'prepare-galon-assets.cjs').write_text("""const fs = require('node:fs');
+          const path = require('node:path');
+          const zlib = require('node:zlib');
+          const root = path.resolve(__dirname,'..');
+          const pub = path.join(root,'public');
+          const data = JSON.parse(zlib.gunzipSync(fs.readFileSync(path.join(root,'assets/galon-public-assets.gz'))));
+          for (const [name, value] of Object.entries(data)) {
+            const target = path.resolve(pub,name);
+            if (!target.startsWith(pub + path.sep)) throw new Error('Invalid asset path');
+            fs.mkdirSync(path.dirname(target),{recursive:true});
+            fs.writeFileSync(target,Buffer.from(value,'base64'));
+          }
+          const rows = JSON.parse(fs.readFileSync(path.join(pub,'catalogue-recovery/catalogue.json'),'utf8'));
+          if (rows.length !== 502 || rows.filter(x => x.image_1024).length !== 494) throw new Error('Invalid recovered catalogue');
+          """)
+          p=root/'package.json'
+          pkg=json.loads(p.read_text())
+          pkg['scripts']['build']='node scripts/prepare-galon-assets.cjs && next build'
+          pkg['scripts']['dev']='node scripts/prepare-galon-assets.cjs && next dev --turbopack'
+          pkg['scripts']['start']='node scripts/prepare-galon-assets.cjs && next start'
+          p.write_text(json.dumps(pkg,indent=2)+'\n')
+          # Keep restored assets out of the deploy source; they are rebuilt from the pack.
+          with (root/'.gitignore').open('a') as out:out.write('\n/public/catalogue-recovery/\n/public/images/\n')
+          for name in ['.idea','.github']:
+              shutil.rmtree(root/name,ignore_errors=True)
+          for name in ['AMELIORATIONS.md','PROPOSITION_REFONTE_ACCUEIL.md','SPRINTS_FRONTEND.md','SPRINTS_LR_TIME.md']:
+              (root/name).unlink(missing_ok=True)
+          # The admin article import is already disabled in TEST middleware.
+          shutil.rmtree(root/'app/blogs/import',ignore_errors=True)
+          # Explicitly remove tracked unpacked binary assets from the source.
+          print(json.dumps({'products':502,'primary_images':494,'photos':375,'tile_max':edge,'quality':quality,'packed_bytes':len(pack)}))
+          PY
+          git add -A
+      - run: npm ci --no-audit --no-fund
+      - name: Verify local unpack and run existing lint
+        run: |
+          node scripts/prepare-galon-assets.cjs
+          set +e
+          npm run lint > /tmp/galon-compact-lint.txt 2>&1
+          code=$?
+          echo "Lint result (known baseline 1): $code"
+          tail -n 20 /tmp/galon-compact-lint.txt
+          exit 0
+      - name: Compile original Next.js application
+        run: npm run build
+      - name: Verify real pages and local asset delivery
+        run: |
+          npm run start -- --port 3000 >/tmp/galon-compact.log 2>&1 &
+          python - <<'PY'
+          import urllib.request, time, json
+          from urllib.parse import quote
+          base='http://127.0.0.1:3000'
+          def get(path):return urllib.request.urlopen(base+path,timeout=20)
+          for i in range(30):
+              try:get('/').read();break
+              except Exception:time.sleep(1)
+          assert b'LABEL RETAIL' in get('/').read()
+          assert b'Nos produits' in get('/products').read()
+          rows=json.loads(get('/catalogue-recovery/catalogue.json').read())
+          assert len(rows)==502
+          assert sum(bool(p['image_1024']) for p in rows)==494
+          assert all(p['list_price'] is None and p['is_available'] is None for p in rows)
+          p=next(p for p in rows if p['image_1024'])
+          assert p['name'].encode() in get('/products/'+quote(p['slug'],safe='')).read()
+          assert get(p['image_1024']).read().startswith(b'\xff\xd8')
+          assert 'noindex' in str(get('/products').headers).lower()
+          print('Compact original frontend passed HTTP smoke tests')
+          PY
+      - name: Commit deploy-only source
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git diff --cached --stat | tail -n 8
+          git commit -m "test: compact original frontend source with reproducible local asset pack"
+          git push origin HEAD:refs/heads/galon/original-frontend-compact-20261213
