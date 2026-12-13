@@ -81,7 +81,7 @@ export default function ProductsByCategoryClient() {
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             {grouped[category].map((product) => {
-              const imageUrl = `${apiUrl(product.image_1024 || '')}?t=${Date.now()}`;
+              const imageUrl = `${product.image_1024 ? apiUrl(product.image_1024) : '/default-product.png'}`;
               const whatsappLink = `https://wa.me/22588899965?text=${encodeURIComponent(
                 `Bonjour Label Retail, je m'intéresse au produit ${product.name} (Réf : ${product.default_code}). Pouvez-vous m'en dire plus ?`
               )}`;

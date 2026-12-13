@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import type { Metadata, ResolvingMetadata } from 'next';
-import AddToCart from '@/components/AddToCart';
+import { findProduct } from '@/lib/catalogue-recovery';
 import { mapProductCategory } from '@/lib/category';
 import { apiUrl } from '@/lib/api';
 
@@ -18,19 +18,7 @@ function getImageUrl(product: any): string {
 }
 
 // 🔁 API : Récupère le produit (cache 1h pour de meilleures perfs SEO)
-async function getProduct(slug: string) {
-  const res = await fetch(
-    apiUrl(`/products/search-products/?q=${slug}`),
-    { next: { revalidate: 3600 } }
-  );
-
-  if (!res.ok || !res.headers.get('content-type')?.includes('application/json')) {
-    return null;
-  }
-
-  const products = await res.json();
-  return products?.[0] || null;
-}
+async function getProduct(slug: string) { return findProduct(slug); }
 
 // ✅ SEO dynamique
 export async function generateMetadata(
@@ -58,15 +46,15 @@ export async function generateMetadata(
   const description =
     product.meta_description ||
     (isHikvision
-      ? `${product.name}, référence Hikvision ${product.default_code || product.slug}. Disponible chez Label Retail à Abidjan, configuration et support assurés par nos techniciens.`
-      : `${brand} ${product.name}, en stock à Abidjan. Référence ${product.default_code || product.slug}. Livraison suivie et support technique par notre équipe locale.`);
+      ? `${product.name}, référence Hikvision ${product.default_code || product.slug}. Disponibilité à confirmer chez Label Retail à Abidjan, configuration et support assurés par nos techniciens.`
+      : `${brand} ${product.name}, disponibilité à confirmer à Abidjan. Référence ${product.default_code || product.slug}. Livraison suivie et support technique par notre équipe locale.`);
 
   const priceMeta: Metadata['other'] = {
     'product:brand': brand,
-    'product:availability': 'instock',
+
     ...(!product.hide_price && typeof product.list_price === 'number'
       ? {
-          'product:price:amount': product.list_price.toString(),
+          'product:price:amount': String(product.list_price),
           'product:price:currency': 'XOF',
         }
       : {}),
@@ -109,7 +97,7 @@ export async function generateMetadata(
       images: [imageUrl],
       site: '@LabelRetail',
     },
-    robots: { index: true, follow: true },
+    robots: { index: false, follow: false },
     other: priceMeta,
   };
 }
@@ -155,12 +143,12 @@ export default async function ProductDetailPage({
   );
   const priceDisplay =
     !product.hide_price && typeof product.list_price === 'number'
-      ? `${product.list_price.toLocaleString()} FCFA`
+      ? `${String(product.list_price)} FCFA`
       : null;
   const trustBadge = {
-    label: 'Vérifié par Label Retail',
+    label: 'Référence historique',
     className:
-      'bg-emerald-50 text-emerald-700 border border-emerald-300',
+      'bg-emerald-50 text-[var(--lr-steel-700)] border border-[var(--lr-border)]',
   };
 
   const infoHighlights = [
@@ -171,7 +159,7 @@ export default async function ProductDetailPage({
 
   const seoIntro =
     product.meta_description ||
-    `${brand} ${product.name}, en stock à Abidjan. Référence ${product.default_code || product.slug}. Nos techniciens s'occupent du paramétrage et restent joignables après installation.`;
+    `${brand} ${product.name}, disponibilité à confirmer à Abidjan. Référence ${product.default_code || product.slug}. Nos techniciens s'occupent du paramétrage et restent joignables après installation.`;
 
   const serviceHighlights = [
     {
@@ -278,13 +266,6 @@ export default async function ProductDetailPage({
         },
         mpn: product.default_code,
         category: categoryName,
-        offers: {
-          "@type": "Offer",
-          priceCurrency: "XOF",
-          price: product.list_price,
-          url: `https://labelretail.ci/products/${product.slug}`,
-          areaServed: "CI",
-        },
       },
       breadcrumbList,
       faqJsonLd,
@@ -377,8 +358,8 @@ export default async function ProductDetailPage({
                   )}
                 </div>
                 <div className="flex items-center gap-2">
-                  <span className="w-2 h-2 bg-emerald-500" />
-                  <span className="lr-eyebrow text-emerald-700">En stock</span>
+                  <span className="w-2 h-2 bg-[var(--lr-steel-400)]" />
+                  <span className="lr-eyebrow text-emerald-700">À confirmer</span>
                 </div>
               </div>
 
@@ -397,14 +378,7 @@ export default async function ProductDetailPage({
                   />
                   Discuter sur WhatsApp
                 </a>
-                <AddToCart
-                  product={{
-                    id: product.id,
-                    name: product.name,
-                    imageUrl,
-                    price: product.list_price,
-                  }}
-                />
+                <button disabled className="border border-[var(--lr-border)] px-5 py-3 text-sm font-display uppercase">Panier indisponible en TEST</button>
               </div>
 
               <p className="lr-mono text-xs text-[var(--lr-steel-500)] tracking-wide">
@@ -434,8 +408,7 @@ export default async function ProductDetailPage({
               </div>
               <div className="space-y-3 text-sm text-white/80">
                 <p>
-                  {product.default_code || product.slug} : on a la pièce en stock chez nous, prête à être expédiée
-                  partout en Côte d'Ivoire. On vous accompagne ensuite pour la mise en route.
+                  {product.default_code || product.slug} : contactez-nous pour confirmer la disponibilité et la livraison. On vous accompagne ensuite pour la mise en route.
                 </p>
                 <ul className="space-y-2">
                   <li className="flex items-start gap-2 border-l-2 border-[var(--lr-orange-500)] pl-3">

@@ -75,16 +75,6 @@ export default function Navbar() {
     fetchSuggestions();
   }, [searchQuery]);
 
-  useEffect(() => {
-    const unsubscribe = watchAuth((u) => {
-      if (u) {
-        setUser({ id: u.uid, email: u.email, name: u.displayName });
-      } else {
-        setUser(null);
-      }
-    });
-    return unsubscribe;
-  }, []);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -100,27 +90,6 @@ export default function Navbar() {
   // sidebar was displayed. This behaviour is no longer required so the effect
   // is removed.
 
-  useEffect(() => {
-    const user = getCurrentUser();
-    const id = user?.id;
-    viewCart(id).then((items) => {
-      const total = items.reduce(
-        (sum: number, it: CartItemData) => sum + (it.quantity || 0),
-        0,
-      );
-      setCartCount(total);
-    });
-    function handle(e: any) {
-      const items = (e.detail || []) as CartItemData[];
-      const total = items.reduce(
-        (sum: number, it: CartItemData) => sum + (it.quantity || 0),
-        0,
-      );
-      setCartCount(total);
-    }
-    window.addEventListener('cart-changed', handle);
-    return () => window.removeEventListener('cart-changed', handle);
-  }, []);
 
 const navLinks: {
   href: string;

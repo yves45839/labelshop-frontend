@@ -8,7 +8,7 @@ import axios from 'axios';
  * si la variable n'est pas encore definie.
  */
 export const API_BASE_URL: string =
-  process.env.NEXT_PUBLIC_API_URL ?? 'https://lr-samr.pythonanywhere.com';
+  '/api/preview-disabled';
 
 /**
  * Construit une URL absolue vers le backend.
@@ -17,6 +17,8 @@ export const API_BASE_URL: string =
  * - Si on lui passe deja une URL absolue (http/https), elle est renvoyee telle quelle.
  */
 export function apiUrl(path: string = ''): string {
+  if (/^\/products\/get-products\/?$/.test(path)) return '/catalogue-recovery/catalogue.json';
+  if (path.startsWith('/catalogue-recovery/')) return path;
   if (!path) return API_BASE_URL;
   if (/^https?:\/\//i.test(path)) return path;
   return `${API_BASE_URL}${path.startsWith('/') ? '' : '/'}${path}`;

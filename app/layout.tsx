@@ -52,20 +52,9 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       lang="fr"
       className={`${inter.variable} ${barlow.variable} ${jetbrains.variable}`}
     >
-      <head>
-        <Script async src="https://www.googletagmanager.com/gtag/js?id=G-MFV8XCTVGF" />
-        <Script id="gtag-init">
-          {`
-            window.dataLayer = window.dataLayer || [];
-            function gtag(){dataLayer.push(arguments);}
-            gtag('js', new Date());
-            gtag('config', 'G-MFV8XCTVGF');
-          `}
-        </Script>
-      </head>
       <body className="flex flex-col min-h-screen bg-white text-[var(--lr-navy-900)] antialiased">
         <Navbar />
-        <FirebaseInit />
+        <div className="bg-[var(--lr-steel-50)] text-[var(--lr-navy-900)] text-xs text-center px-4 py-2 border-b border-[var(--lr-border)]">Aperçu TEST · catalogue du 6 juillet 2025 · tarifs et disponibilités à confirmer</div>
         <main className="flex-grow content">
           {children}
         </main>

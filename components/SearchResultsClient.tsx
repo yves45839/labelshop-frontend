@@ -11,7 +11,7 @@ interface Product {
   slug: string;
   image_1024?: string;
   default_code?: string;
-  list_price: number;
+  list_price: number | null;
   [key: string]: unknown;
 }
 
@@ -99,7 +99,7 @@ export default function SearchResultsClient({
         quantity: 1,
         product_name: product.name,
         product_image: imageUrl,
-        price: product.list_price,
+        price: product.list_price ?? undefined,
       });
     };
 
@@ -168,7 +168,7 @@ export default function SearchResultsClient({
                   <div className="space-y-1 min-w-0">
                     <span className="lr-mono text-[10px] text-[var(--lr-steel-400)]">REF · {product.reference}</span>
                     <h3 className="font-display text-sm font-bold uppercase tracking-wide text-[var(--lr-navy-900)] line-clamp-2">{product.name}</h3>
-                    <p className="font-display text-base font-bold text-[var(--lr-orange-700)] lr-tnum">{product.list_price.toLocaleString()} FCFA</p>
+                    <p className="font-display text-base font-bold text-[var(--lr-orange-700)] lr-tnum">Sur devis</p>
                   </div>
                 </div>
                 <div className="flex flex-wrap gap-2 border-t border-[var(--lr-border)] pt-3">
@@ -188,6 +188,7 @@ export default function SearchResultsClient({
                   </a>
                   <button
                     type="button"
+                    disabled
                     onClick={product.handleAdd}
                     className="inline-flex items-center justify-center bg-[var(--lr-orange-600)] px-3 py-1.5 lr-mono text-[10px] uppercase tracking-widest font-semibold text-white hover:bg-[var(--lr-orange-700)] transition-colors"
                   >
@@ -290,7 +291,7 @@ export default function SearchResultsClient({
                     quantity: 1,
                     product_name: product.name,
                     product_image: getImageUrl(product),
-                    price: product.list_price,
+                    price: product.list_price ?? undefined,
                   })
                 }
               />

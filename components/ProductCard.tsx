@@ -8,7 +8,7 @@ interface ProductCardProps {
   name: string;
   reference: string;
   slug: string;
-  price: number;
+  price: number | null;
   whatsappLink: string;
   onAddToCart: () => void;
 }
@@ -37,8 +37,8 @@ export default function ProductCard({
           REF · {reference}
         </span>
         <span className="flex items-center gap-1.5">
-          <span className="inline-block w-1.5 h-1.5 bg-emerald-500" />
-          <span className="lr-eyebrow text-emerald-700">Stock</span>
+          <span className="inline-block w-1.5 h-1.5 bg-[var(--lr-steel-400)]" />
+          <span className="lr-eyebrow text-[var(--lr-steel-500)]">À confirmer</span>
         </span>
       </div>
 
@@ -71,16 +71,11 @@ export default function ProductCard({
             {name}
           </h3>
           <div className="flex items-baseline justify-between border-t border-dashed border-[var(--lr-border)] pt-2">
-            <span className="lr-eyebrow text-[var(--lr-steel-500)]">Prix HT</span>
+            <span className="lr-eyebrow text-[var(--lr-steel-500)]">Tarif</span>
             <div
               className="font-display text-2xl font-bold text-[var(--lr-navy-900)] lr-tnum"
-              itemProp="offers"
-              itemScope
-              itemType="https://schema.org/Offer"
             >
-              <meta itemProp="priceCurrency" content="XOF" />
-              <span itemProp="price">{price.toLocaleString()}</span>
-              <span className="text-xs font-normal text-[var(--lr-steel-500)] ml-1.5 tracking-wider">FCFA</span>
+              <span className="text-base">Sur devis</span>
             </div>
           </div>
         </div>
@@ -95,20 +90,21 @@ export default function ProductCard({
           className="flex items-center justify-center gap-2 bg-emerald-600 px-3 py-3 font-display text-xs font-semibold uppercase tracking-widest text-white hover:bg-emerald-700 transition-colors border-r border-emerald-700"
           itemProp="potentialAction"
           itemScope
-          itemType="https://schema.org/BuyAction"
+          itemType="https://schema.org/AskAction"
         >
           <meta itemProp="target" content={whatsappLink} />
           <FaWhatsapp className="text-base" />
-          Acheter
+          Demander un devis
         </a>
         <button
           type="button"
+          disabled
           onClick={onAddToCart}
           className="flex items-center justify-center gap-2 bg-[var(--lr-navy-900)] px-3 py-3 font-display text-xs font-semibold uppercase tracking-widest text-white hover:bg-[var(--lr-orange-600)] transition-colors"
           aria-label={`Ajouter ${name} au panier`}
         >
           <FaShoppingCart className="text-base" />
-          Ajouter au panier
+          Panier indisponible
         </button>
       </div>
     </article>

@@ -1,5 +1,5 @@
 import SearchResultsClient from '@/components/SearchResultsClient';
-import { apiUrl } from '@/lib/api';
+import { catalogue, searchProducts } from '@/lib/catalogue-recovery';
 
 interface Product {
   id: number;
@@ -7,7 +7,7 @@ interface Product {
   slug: string;
   image_1024?: string;
   default_code?: string;
-  list_price: number;
+  list_price: number | null;
   [key: string]: unknown;
 }
 
@@ -19,28 +19,8 @@ function normalize(text: string): string {
     .trim();
 }
 
-async function getProducts(q: string): Promise<Product[]> {
-  const res = await fetch(
-    apiUrl(`/products/search-products/?q=${encodeURIComponent(q)}&limit=50`),
-    { cache: 'no-store' }
-  );
-  if (!res.ok) {
-    return [];
-  }
-  const data = await res.json();
-  return Array.isArray(data) ? data : [];
-}
-
-async function getCatalog(): Promise<Product[]> {
-  const res = await fetch(apiUrl('/products/get-products/'), {
-    cache: 'no-store',
-  });
-  if (!res.ok) {
-    return [];
-  }
-  const data = await res.json();
-  return Array.isArray(data) ? data : [];
-}
+async function getProducts(q: string): Promise<Product[]> { return searchProducts(q); }
+async function getCatalog(): Promise<Product[]> { return catalogue; }
 
 export default async function SearchPage({
   searchParams,
