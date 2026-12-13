@@ -3,9 +3,9 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "next dev --turbopack",
-    "build": "next build",
-    "start": "next start",
+    "dev": "node scripts/prepare-galon-assets.cjs && next dev --turbopack",
+    "build": "node scripts/prepare-galon-assets.cjs && next build",
+    "start": "node scripts/prepare-galon-assets.cjs && next start",
     "lint": "next lint"
   },
   "dependencies": {
