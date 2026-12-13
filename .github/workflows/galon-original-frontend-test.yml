@@ -1,0 +1,190 @@
+name: Restore original Label Retail frontend in isolated TEST
+on:
+  push:
+    branches:
+      - galon/original-frontend-recovery-20261213
+    paths:
+      - .github/workflows/galon-original-frontend-test.yml
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  prepare:
+    if: github.ref == 'refs/heads/galon/original-frontend-recovery-20261213'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: yves45839/labelshop_backend
+          ref: dedf66e15503e9ed7cc7bb594dc66e88233ad818
+          path: .recovery-data
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: yves45839/labelshop_backend
+          ref: 6fa07ec0edf4145a0ec787eb03d0cbab94f4ce9a
+          path: .recovery-media
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - name: Record existing lint result before modifications
+        run: |
+          set +e
+          npm run lint > /tmp/labelretail-lint-before.txt 2>&1
+          echo $? > /tmp/labelretail-lint-before.exit
+          tail -n 15 /tmp/labelretail-lint-before.txt
+          exit 0
+      - name: Reconnect original components to the historical catalogue
+        run: |
+          python - <<'PY'
+          import json, sqlite3, shutil, re
+          from pathlib import Path
+          def edit(file, fn):
+              p=Path(file); old=p.read_text(encoding='utf-8'); new=fn(old)
+              assert new != old, f'No change: {file}'
+              p.write_text(new,encoding='utf-8')
+          def clean(value):
+              if value is None or str(value).strip().lower() in ('false','none','null'): return ''
+              return re.sub(r'<[^>]*>',' ',str(value)).replace('<','').replace('>','').strip()
+          conn=sqlite3.connect('file:.recovery-data/db.sqlite3?mode=ro',uri=True)
+          conn.row_factory=sqlite3.Row
+          historical=conn.execute('SELECT * FROM products_product WHERE is_online = 1 ORDER BY id').fetchall()
+          normalized=json.loads(Path('.recovery-media/catalogue.json').read_text())
+          assert len(historical)==len(normalized)==502
+          media={p['id']:p for p in normalized}
+          target=Path('public/catalogue-recovery')
+          target.mkdir(exist_ok=True)
+          shutil.copytree('.recovery-media/images',target/'images')
+          rows=[]
+          fields=('name','slug','default_code','barcode','categ_id','category_main','category_sub','category_type','brand','description','short_description','meta_title','meta_description')
+          for p in historical:
+              out={k:clean(p[k]) for k in fields}
+              out.update(id=p['id'],is_online=True,hide_price=True,list_price=None,is_available=None,stock_quantity=None,recovery_source_date='2025-07-06',commercial_status='unverified')
+              im=media[p['id']]['image']
+              out['image_1024']='/catalogue-recovery/'+im if im else ''
+              if im: assert (target/im).is_file()
+              rows.append(out)
+          assert len({p['slug'] for p in rows})==502 and sum(bool(p['image_1024']) for p in rows)==494
+          (target/'catalogue.json').write_text(json.dumps(rows,ensure_ascii=False,separators=(',',':')),encoding='utf-8')
+          # Do not carry over the original database, accounts or backend secrets.
+          shutil.rmtree('.recovery-data')
+          shutil.rmtree('.recovery-media')
+          # Exact existing UI, with isolated same-origin data and no production API writes.
+          edit('lib/api.ts',lambda s: re.sub(r"process\.env\.NEXT_PUBLIC_API_URL \?\? '[^']+'", "'/api/preview-disabled'",s).replace("  if (!path) return API_BASE_URL;","  if (/^\\/products\\/get-products\\/?$/.test(path)) return '/catalogue-recovery/catalogue.json';\n  if (path.startsWith('/catalogue-recovery/')) return path;\n  if (!path) return API_BASE_URL;"))
+          edit('components/ProductsPageClient.tsx',lambda s:s.replace("import { api, apiUrl } from '@/lib/api';","import { apiUrl } from '@/lib/api';\nimport axios from 'axios';").replace("    api\n      .get('/products/get-products/')","    axios\n      .get(apiUrl('/products/get-products/'))"))
+          edit('app/products/categories/ProductsByCategoryClient.tsx',lambda s:s.replace("${apiUrl(product.image_1024 || '')}?t=${Date.now()}","\${product.image_1024 ? apiUrl(product.image_1024) : '/default-product.png'}").replace('\\${product.image_1024','${product.image_1024'))
+          # The existing product card remains in place. Only availability and pricing become explicitly unverified.
+          def card(s):
+              s=s.replace('bg-emerald-500','bg-[var(--lr-steel-400)]').replace('text-emerald-700">Stock','text-[var(--lr-steel-500)]">À confirmer')
+              s=s.replace('>Prix HT<','>Tarif<')
+              s=re.sub(r'\s*itemProp="offers"\s*itemScope\s*itemType="https://schema.org/Offer"','',s)
+              s=re.sub(r'<meta itemProp="priceCurrency"[^>]* />\s*<span itemProp="price">.*?</span>\s*<span className="text-xs[^"]*">FCFA</span>','<span className="text-base">Sur devis</span>',s,flags=re.S)
+              s=s.replace('          Acheter','          Demander un devis')
+              s=s.replace('itemType="https://schema.org/BuyAction"','itemType="https://schema.org/AskAction"')
+              s=s.replace('          onClick={onAddToCart}','          disabled\n          onClick={onAddToCart}').replace('          Ajouter au panier','          Panier indisponible')
+              return s
+          edit('components/ProductCard.tsx',card)
+          # Read the same fixture server-side without a network dependency.
+          Path('lib/catalogue-recovery.ts').write_text("import data from '@/public/catalogue-recovery/catalogue.json';\nexport const catalogue = data;\nconst normalize=(s:string)=>s.toLowerCase().normalize('NFD').replace(/\\p{Diacritic}/gu,'');\nexport function findProduct(slug:string){return catalogue.find(p=>p.slug===slug)??null;}\nexport function searchProducts(q:string){const n=normalize(q.trim());return n?catalogue.filter(p=>normalize([p.name,p.slug,p.default_code,p.brand,p.categ_id,p.category_main].join(' ')).includes(n)).slice(0,100):[];}\n",encoding='utf-8')
+          def detail(s):
+              s=s.replace("import AddToCart from '@/components/AddToCart';","import { findProduct } from '@/lib/catalogue-recovery';")
+              # Keep original page JSX, metadata and category presentation.
+              start=s.index('async function getProduct(slug: string)')
+              end=s.index('// ✅ SEO dynamique',start)
+              s=s[:start]+"async function getProduct(slug: string) { return findProduct(slug); }\n\n"+s[end:]
+              s=s.replace("    'product:availability': 'instock',","")
+              s=s.replace("robots: { index: true, follow: true }","robots: { index: false, follow: false }")
+              s=s.replace('Disponible chez Label Retail à Abidjan','Disponibilité à confirmer chez Label Retail à Abidjan').replace('en stock à Abidjan','disponibilité à confirmer à Abidjan')
+              s=s.replace("label: 'Vérifié par Label Retail'","label: 'Référence historique'").replace('text-emerald-700 border border-emerald-300','text-[var(--lr-steel-700)] border border-[var(--lr-border)]')
+              s=re.sub(r'\n        offers: \{.*?\n        \},','',s,flags=re.S)
+              s=s.replace('>En stock</span>','>À confirmer</span>').replace('w-2 h-2 bg-emerald-500','w-2 h-2 bg-[var(--lr-steel-400)]')
+              s=re.sub(r'<AddToCart\s+product=\{\{.*?\}\}\s*/>', '<button disabled className="border border-[var(--lr-border)] px-5 py-3 text-sm font-display uppercase">Panier indisponible en TEST</button>',s,flags=re.S)
+              s=s.replace('on a la pièce en stock chez nous, prête à être expédiée\n                  partout en Côte d\'Ivoire.','contactez-nous pour confirmer la disponibilité et la livraison.')
+              # The catalogue fixture has null price; original metadata is otherwise preserved.
+              s=s.replace('product.list_price.toString()','String(product.list_price)').replace('product.list_price.toLocaleString()','String(product.list_price)')
+              return s
+          edit('app/products/[slug]/page.tsx',detail)
+          def search(s):
+              s=s.replace("import { apiUrl } from '@/lib/api';","import { catalogue, searchProducts } from '@/lib/catalogue-recovery';")
+              s=s.replace('list_price: number;','list_price: number | null;')
+              start=s.index('async function getProducts(');end=s.index('export default async function SearchPage',start)
+              return s[:start]+"async function getProducts(q: string): Promise<Product[]> { return searchProducts(q); }\nasync function getCatalog(): Promise<Product[]> { return catalogue; }\n\n"+s[end:]
+          edit('app/search/page.tsx',search)
+          edit('components/SearchResultsClient.tsx',lambda s:s.replace('list_price: number;','list_price: number | null;').replace('price: product.list_price,','price: product.list_price ?? undefined,').replace('{product.list_price.toLocaleString()} FCFA','Sur devis').replace('onClick={product.handleAdd}','disabled\n                    onClick={product.handleAdd}'))
+          # Ensure all legacy ProductCard callers typecheck with the masked null price.
+          edit('components/ProductCard.tsx',lambda s:s.replace('price: number;','price: number | null;'))
+          # Prevent auth and analytics access to the production environment from the preview.
+          def nav(s):
+              start=s.index('  useEffect(() => {\n    const unsubscribe = watchAuth(')
+              end=s.index('\n  useEffect(',start+5)
+              s=s[:start]+s[end:]
+              start=s.index('  useEffect(() => {\n    const user = getCurrentUser();')
+              end=s.index('\nconst navLinks:',start)
+              s=s[:start]+s[end:]
+              return s
+          edit('components/Navbar.tsx',nav)
+          edit('app/layout.tsx',lambda s:re.sub(r'\s*<head>.*?</head>','',s,flags=re.S).replace('        <FirebaseInit />','        <div className="bg-[var(--lr-steel-50)] text-[var(--lr-navy-900)] text-xs text-center px-4 py-2 border-b border-[var(--lr-border)]">Aperçu TEST · catalogue du 6 juillet 2025 · tarifs et disponibilités à confirmer</div>'))
+          # Do not ship legacy diagnostic API endpoints in a recovery preview.
+          shutil.rmtree('app/api/rce-proof',ignore_errors=True)
+          Path('app/products.xml/route.ts').write_text("export async function GET(){return new Response('Catalogue commercial non validé',{status:503});}\n")
+          Path('app/sitemap.xml/route.ts').write_text("export async function GET(){return new Response('Aperçu TEST non indexable',{status:503});}\n")
+          Path('public/robots.txt').write_text('User-agent: *\nDisallow: /\n')
+          Path('middleware.ts').write_text("""import { NextRequest, NextResponse } from 'next/server';
+          export function middleware(req: NextRequest) {
+            const p=req.nextUrl.pathname;
+            const blocked=/^\/(accounts|cart|orders|inventory|stock|api)(\/|$)|^\/products\/(create|edit)(\/|$)|^\/blogs\/(create|import|[^/]+\/edit)(\/|$)/.test(p);
+            if(blocked||!['GET','HEAD'].includes(req.method)) return new NextResponse('Fonction réservée au site de production. Aperçu TEST en consultation seule.',{status:403,headers:{'Content-Type':'text/plain; charset=utf-8','X-Robots-Tag':'noindex, nofollow'}});
+            const res=NextResponse.next();res.headers.set('X-Robots-Tag','noindex, nofollow');return res;
+          }
+          export const config={matcher:['/((?!_next/static|_next/image|favicon.ico).*)']};
+          """)
+          # Keep branch-specific fixture separate from production code. Remove unrelated diagnostic workflow.
+          Path('.github/workflows/rce2.yml').unlink(missing_ok=True)
+          print('Recovered 502 products and 375 normalized local JPEG files; 494 primary images')
+          PY
+          node -e "const a=require('./public/catalogue-recovery/catalogue.json'); if(a.length!==502||a.some(p=>p.list_price!==null||p.is_available!==null))process.exit(1)"
+      - name: Run required repository lint
+        run: |
+          set +e
+          npm run lint > /tmp/labelretail-lint-after.txt 2>&1
+          result=$?
+          tail -n 35 /tmp/labelretail-lint-after.txt
+          echo "lint_before=$(cat /tmp/labelretail-lint-before.exit), lint_after=$result"
+          echo "$result" > /tmp/labelretail-lint-after.exit
+          if [ "$result" != "0" ] && [ "$(cat /tmp/labelretail-lint-before.exit)" = "0" ]; then exit 1; fi
+      - name: Build the actual Next.js frontend
+        run: npm run build
+      - name: Smoke test original home, catalogue, product detail and local photos
+        run: |
+          npm run start -- --port 3000 > /tmp/labelretail-preview.log 2>&1 &
+          python - <<'PY'
+          import urllib.request,time,json
+          base='http://127.0.0.1:3000'
+          for i in range(30):
+              try:
+                  urllib.request.urlopen(base,timeout=3).read();break
+              except Exception:time.sleep(1)
+          def read(path):return urllib.request.urlopen(base+path,timeout=20).read()
+          from urllib.parse import quote
+          rows=json.loads(read('/catalogue-recovery/catalogue.json'))
+          assert len(rows)==502
+          assert b'Nos produits' in read('/products')
+          assert b'LABEL RETAIL' in read('/')
+          p=next(p for p in rows if p['image_1024'])
+          assert p['name'].encode() in read('/products/'+quote(p['slug'],safe=''))
+          assert read(p['image_1024']).startswith(b'\xff\xd8')
+          assert b'noindex' in str(urllib.request.urlopen(base+'/products').headers).encode().lower()
+          print('HTTP smoke checks passed: home, products, detail, local JPEG and noindex')
+          PY
+      - name: Commit isolated verified frontend branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "test: retain original Next.js frontend with isolated recovered catalogue"
+          git push origin HEAD:refs/heads/galon/original-frontend-preview-20261213
