@@ -30,18 +30,16 @@ const jetbrains = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL('https://labelretail.ci'),
+  metadataBase: new URL('https://www.labelretail.ci'),
   title: {
     default: 'Label Retail',
     template: '%s | Label Retail',
   },
   description:
     "Sécurité électronique, télécommunications et gestion du temps : Label Retail accompagne les entreprises ivoiriennes du conseil à la maintenance.",
-  alternates: { canonical: '/' },
   openGraph: {
     type: 'website',
-    locale: 'fr_FR',
-    url: 'https://labelretail.ci',
+    locale: 'fr_CI',
     siteName: 'Label Retail',
   },
 };

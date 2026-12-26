@@ -1,5 +1,8 @@
 import Link from 'next/link';
-import type { Metadata, ResolvingMetadata } from 'next';
+import type { Metadata } from 'next';
+import { notFound } from 'next/navigation';
+import { cache } from 'react';
+import { isTimeTerminal } from '@/lib/galon-terminals';
 import AddToCart from '@/components/AddToCart';
 import { mapProductCategory } from '@/lib/category';
 import { apiUrl } from '@/lib/api';
@@ -17,46 +20,48 @@ function getImageUrl(product: any): string {
   return '/default-product.png';
 }
 
-// 🔁 API : Récupère le produit (cache 1h pour de meilleures perfs SEO)
-async function getProduct(slug: string) {
-  const res = await fetch(
-    apiUrl(`/products/search-products/?q=${slug}`),
-    { next: { revalidate: 3600 } }
-  );
-
-  if (!res.ok || !res.headers.get('content-type')?.includes('application/json')) {
-    return null;
-  }
-
+// La recherche peut renvoyer plusieurs variantes d’un modèle dans le désordre.
+async function findExact(path: string, slug: string) {
+  const res = await fetch(apiUrl(path), { next: { revalidate: 3600 } });
+  if (!res.ok) throw new Error(`Catalogue indisponible (${res.status})`);
   const products = await res.json();
-  return products?.[0] || null;
+  if (!Array.isArray(products)) throw new Error('Format de catalogue inattendu');
+  return products.find(p => p?.slug === slug && p.is_online !== false);
+}
+
+const getProduct = cache(async (slug: string) => {
+  const match = await findExact(`/products/search-products/?q=${encodeURIComponent(slug)}`, slug)
+    .catch(() => undefined);
+  // Le catalogue est partagé entre les recherches. Une panne ne vaut pas une suppression.
+  return match ?? (await findExact('/products/get-products/', slug)) ?? notFound();
+});
+
+function terminalDescription(reference: string) {
+  return `Projet de pointage à Abidjan avec le terminal ${reference} ? Label Retail vérifie sa compatibilité avec Galon Time et chiffre votre installation.`;
 }
 
 // ✅ SEO dynamique
 export async function generateMetadata(
-  props: { params: Promise<{ slug: string }> },
-  _parent: ResolvingMetadata
+  props: { params: Promise<{ slug: string }> }
 ): Promise<Metadata> {
   const { slug } = await props.params;
   const product = await getProduct(slug);
 
-  if (!product) {
-    return {
-      title: 'Produit introuvable',
-      description: "Le produit recherché n'existe pas.",
-    };
-  }
-
+  const terminal = isTimeTerminal(product);
+  const reference = product.default_code || product.slug;
   const brand = product.brand?.trim() || 'Label Retail';
   const categoryName = mapProductCategory(product) || 'Équipement de sécurité';
-  const isHikvision = brand.toLowerCase().includes('hikvision');
+  const isHikvision = brand.toLowerCase().includes('hikvision') || /^ds-k1[at]\d/i.test(reference);
   const imageUrl = getImageUrl(product);
-  const canonicalUrl = `https://labelretail.ci/products/${product.slug}`;
+  const canonicalUrl = `https://www.labelretail.ci/products/${product.slug}`;
 
-  const title =
-    product.meta_title || `${brand} ${product.name} | Réf ${product.default_code || product.slug}`;
-  const description =
-    product.meta_description ||
+  const terminalLabel = /pointeuse/i.test(product.name) ? 'Pointeuse' : 'Terminal';
+  const title = terminal
+    ? `${terminalLabel}${isHikvision ? ' Hikvision' : ''} ${reference} à Abidjan`
+    : product.meta_title || `${brand} ${product.name} | Réf ${product.default_code || product.slug}`;
+  const description = terminal
+    ? terminalDescription(reference)
+    : product.meta_description ||
     (isHikvision
       ? `${product.name}, référence Hikvision ${product.default_code || product.slug}. Disponible chez Label Retail à Abidjan, configuration et support assurés par nos techniciens.`
       : `${brand} ${product.name}, en stock à Abidjan. Référence ${product.default_code || product.slug}. Livraison suivie et support technique par notre équipe locale.`);
@@ -81,8 +86,9 @@ export async function generateMetadata(
       product.default_code?.toString(),
       categoryName,
       "sécurité électronique Côte d'Ivoire",
-      'vidéosurveillance Abidjan',
-      'installation caméra de surveillance',
+      ...(terminal
+        ? ['pointage à Abidjan', 'gestion des présences', 'Galon Time']
+        : ['vidéosurveillance Abidjan', 'installation caméra de surveillance']),
       'Label Retail',
     ].filter(Boolean) as string[],
     alternates: { canonical: canonicalUrl },
@@ -123,33 +129,26 @@ export default async function ProductDetailPage({
   const { slug } = await params;
   const product = await getProduct(slug);
 
-  if (!product) {
-    return (
-      <div className="lr-container py-24 text-center">
-        <span className="lr-mono text-xs text-[var(--lr-orange-600)]">// 404 / NOT_FOUND</span>
-        <h1 className="font-display text-3xl font-bold uppercase tracking-tight text-[var(--lr-navy-900)] mt-3">Produit introuvable</h1>
-        <p className="mt-3 text-[var(--lr-steel-700)]">Cette référence n'est plus en ligne. Elle a peut-être changé de nom ou été retirée.</p>
-      </div>
-    );
-  }
-
+  const terminal = isTimeTerminal(product);
+  const reference = product.default_code || product.slug;
   const imageUrl = getImageUrl(product);
   const brand = product.brand?.trim() || 'Hikvision';
   const isHikvision = brand.toLowerCase().includes('hikvision');
-  const whatsappLink = `https://wa.me/22588899965?text=${encodeURIComponent(
-    `Bonjour Label Retail, je m'intéresse au produit ${product.name} (Réf : ${product.default_code}). Pouvez-vous m'en dire plus ?`
+  const whatsappLink = `https://wa.me/2250788899965?text=${encodeURIComponent(
+    `Bonjour Label Retail, je m'intéresse au produit ${product.name} (Réf : ${reference}). Pouvez-vous m'en dire plus ?`
   )}`;
   const categoryName = mapProductCategory(product);
   const categoryChips = Array.from(
     new Set(
       [
-        mapProductCategory(product),
+        categoryName,
         product.category_main,
         product.category_sub,
         product.category_type,
         product.categ_id,
       ]
-        .filter((value): value is string => Boolean(value))
+        .filter((value): value is string => typeof value === 'string' && !!value.trim() &&
+          (!terminal || !/^(?:all|non classé)$/i.test(value.trim())))
         .map((value) => value.trim())
     )
   );
@@ -169,8 +168,9 @@ export default async function ProductDetailPage({
     { label: 'Référence', value: product.default_code },
   ];
 
-  const seoIntro =
-    product.meta_description ||
+  const seoIntro = terminal
+    ? terminalDescription(reference)
+    : product.meta_description ||
     `${brand} ${product.name}, en stock à Abidjan. Référence ${product.default_code || product.slug}. Nos techniciens s'occupent du paramétrage et restent joignables après installation.`;
 
   const serviceHighlights = [
@@ -183,7 +183,10 @@ export default async function ProductDetailPage({
       detail:
         "Nos techniciens certifiés s'occupent du paramétrage, des mises à jour firmware et de l'intégration sur votre réseau.",
     },
-    {
+    terminal ? {
+      title: 'Étude de compatibilité',
+      detail: 'Nous vérifions le modèle, la version du logiciel interne et le raccordement au réseau de chaque site.',
+    } : {
       title: isHikvision ? 'Compatibilité Hikvision garantie' : "Compatibilité avec votre installation",
       detail: isHikvision
         ? "Fonctionne avec les NVR, caméras et accessoires Hikvision déjà en place."
@@ -202,7 +205,10 @@ export default async function ProductDetailPage({
       answer:
         "Comptez 24 à 72 heures selon la localité. Pour Abidjan, c'est en général le jour même ou le lendemain.",
     },
-    {
+    terminal ? {
+      question: `Puis-je utiliser le terminal ${reference} avec Galon Time ?`,
+      answer: 'La compatibilité dépend du modèle et du micrologiciel. Indiquez la référence, la version et le mode de pointage souhaité pour une vérification avant achat.',
+    } : {
       question: 'Le produit est-il compatible avec mon enregistreur ?',
       answer: isHikvision
         ? "Oui, c'est nativement compatible avec les NVR Hikvision. On vérifie aussi avec vos accessoires existants."
@@ -227,25 +233,25 @@ export default async function ProductDetailPage({
         "@type": "ListItem",
         position: 1,
         name: 'Accueil',
-        item: 'https://labelretail.ci/',
+        item: 'https://www.labelretail.ci/',
       },
       {
         "@type": "ListItem",
         position: 2,
         name: 'Produits',
-        item: 'https://labelretail.ci/products',
+        item: 'https://www.labelretail.ci/products',
       },
       {
         "@type": "ListItem",
         position: 3,
         name: categoryName,
-        item: `https://labelretail.ci/products/categories#${categoryName?.toLowerCase().replace(/\s+/g, '-')}`,
+        item: `https://www.labelretail.ci/products/categories#${categoryName?.toLowerCase().replace(/\s+/g, '-')}`,
       },
       {
         "@type": "ListItem",
         position: 4,
         name: product.name,
-        item: `https://labelretail.ci/products/${product.slug}`,
+        item: `https://www.labelretail.ci/products/${product.slug}`,
       },
     ].filter((item) => Boolean(item.name)),
   };
@@ -269,8 +275,7 @@ export default async function ProductDetailPage({
         "@type": "Product",
         name: product.name,
         image: [imageUrl],
-        description:
-          product.meta_description || product.description || 'Produit Label Retail',
+        description: terminal ? seoIntro : product.meta_description || product.description || 'Produit Label Retail',
         sku: product.default_code,
         brand: {
           "@type": "Brand",
@@ -278,13 +283,13 @@ export default async function ProductDetailPage({
         },
         mpn: product.default_code,
         category: categoryName,
-        offers: {
+        offers: priceDisplay ? {
           "@type": "Offer",
           priceCurrency: "XOF",
           price: product.list_price,
-          url: `https://labelretail.ci/products/${product.slug}`,
+          url: `https://www.labelretail.ci/products/${product.slug}`,
           areaServed: "CI",
-        },
+        } : undefined,
       },
       breadcrumbList,
       faqJsonLd,
@@ -318,14 +323,14 @@ export default async function ProductDetailPage({
         </div>
       </header>
 
-      <main className="lr-container py-10">
+      <div className="lr-container py-10">
         {/* Bloc principal : visuel + identité + achat */}
         <section className="bg-white border border-[var(--lr-border)] shadow-sm">
           <div className="lr-stripe" />
           <div className="grid gap-0 lg:grid-cols-[0.9fr_1.1fr]">
 
             {/* Visuel */}
-            <div className="relative bg-white p-8 lr-blueprint border-r border-[var(--lr-border)]">
+            <div className="relative min-w-0 bg-white p-8 lr-blueprint border-r border-[var(--lr-border)]">
               <div className="absolute top-3 left-3 w-4 h-4 border-t-2 border-l-2 border-[var(--lr-orange-500)]" />
               <div className="absolute top-3 right-3 w-4 h-4 border-t-2 border-r-2 border-[var(--lr-orange-500)]" />
               <div className="absolute bottom-3 left-3 w-4 h-4 border-b-2 border-l-2 border-[var(--lr-orange-500)]" />
@@ -341,7 +346,7 @@ export default async function ProductDetailPage({
             </div>
 
             {/* Bloc identité + actions */}
-            <div className="p-8 space-y-6">
+            <div className="min-w-0 p-5 sm:p-8 space-y-6">
               <div className="flex flex-wrap items-center gap-2">
                 <span className={`inline-flex items-center px-3 py-1 lr-eyebrow ${trustBadge.className}`}>
                   {trustBadge.label}
@@ -363,7 +368,7 @@ export default async function ProductDetailPage({
               </p>
 
               {/* Bloc prix */}
-              <div className="flex items-end justify-between border-y border-[var(--lr-border)] py-4">
+              <div className="flex flex-wrap gap-3 items-end justify-between border-y border-[var(--lr-border)] py-4">
                 <div>
                   <span className="lr-eyebrow text-[var(--lr-steel-500)]">Prix indicatif</span>
                   {priceDisplay ? (
@@ -408,11 +413,12 @@ export default async function ProductDetailPage({
               </div>
 
               <p className="lr-mono text-xs text-[var(--lr-steel-500)] tracking-wide">
-                // Livraison rapide partout en Côte d'Ivoire. Paramétrage inclus pour un démarrage sans accroc.
+                {terminal ? 'Le devis précise les prestations et le logiciel proposés en complément du matériel.'
+                  : "Livraison rapide partout en Côte d'Ivoire. Paramétrage inclus pour un démarrage sans accroc."}
               </p>
 
               {/* Specs grid */}
-              <div className="grid grid-cols-3 gap-px bg-[var(--lr-border)] border border-[var(--lr-border)]">
+              <div className="grid sm:grid-cols-3 gap-px bg-[var(--lr-border)] border border-[var(--lr-border)] [overflow-wrap:anywhere]">
                 {infoHighlights.map((info) => (
                   <div key={info.label} className="bg-white p-3">
                     <p className="lr-eyebrow text-[var(--lr-steel-500)]">{info.label}</p>
@@ -424,12 +430,32 @@ export default async function ProductDetailPage({
           </div>
         </section>
 
-        {/* Bandeau Hikvision */}
-        {isHikvision && (
+        {terminal ? (
+          <section className="mt-6 bg-[var(--lr-navy-900)] text-white border border-[var(--lr-orange-500)] p-6 md:p-8">
+            <span className="lr-eyebrow text-[var(--lr-orange-300)]">Galon Time · Label Retail</span>
+            <h2 className="mt-3 font-display text-2xl font-bold">Du terminal au rapport de présence</h2>
+            <p className="mt-3 max-w-3xl text-sm text-white/90 leading-relaxed">
+              Vous souhaitez suivre les arrivées, les retards et les heures travaillées sur plusieurs sites ?
+              Après vérification du terminal {reference}, Label Retail peut proposer l’installation,
+              le paramétrage des horaires dans Galon Time et la formation de vos équipes RH.
+            </p>
+            <div className="mt-5 flex flex-wrap items-center gap-5">
+              <Link
+                href={`/galon-time/demande?type=devis&ref=${encodeURIComponent(reference)}`}
+                className="lr-btn-primary text-center" prefetch={false}
+              >
+                Demander un devis Galon Time
+              </Link>
+              <Link href="/galon-time" className="text-sm font-semibold underline underline-offset-4 hover:text-[var(--lr-orange-300)]">
+                Découvrir le logiciel de pointage
+              </Link>
+            </div>
+          </section>
+        ) : isHikvision && (
           <section className="mt-6 bg-[var(--lr-navy-900)] text-white border border-[var(--lr-orange-500)]">
             <div className="grid md:grid-cols-[auto_1fr] gap-6 p-6 md:p-8">
               <div className="flex flex-col items-start gap-2">
-                <span className="lr-mono text-[10px] text-[var(--lr-orange-400)]">// HIKVISION OFFICIEL</span>
+                <span className="lr-mono text-[10px] text-[var(--lr-orange-400)]">{'//'} HIKVISION OFFICIEL</span>
                 <h2 className="font-display text-xl font-bold uppercase tracking-wide">Référence Hikvision officielle</h2>
               </div>
               <div className="space-y-3 text-sm text-white/80">
@@ -466,7 +492,7 @@ export default async function ProductDetailPage({
         </section>
 
         {/* Description + sidebar */}
-        <section className="mt-6 grid gap-6 lg:grid-cols-[1.1fr_0.9fr]">
+        <section className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-[1.1fr_0.9fr] [overflow-wrap:anywhere]">
           <div className="bg-white border border-[var(--lr-border)] p-6 md:p-8">
             <div className="lr-section-heading mb-5">
               <span className="bar" />
@@ -476,14 +502,17 @@ export default async function ProductDetailPage({
               <p>
                 {product.description && product.description !== 'False'
                   ? product.description
+                  : terminal ? `Précisez le nombre de salariés et de sites concernés pour préparer une étude du terminal ${reference}.`
                   : product.meta_description || seoIntro}
               </p>
               <ul className="space-y-2">
                 <li className="flex items-start gap-2 text-sm border-l-2 border-[var(--lr-orange-500)] pl-3">Livraison suivie en Côte d'Ivoire, emballage renforcé pour les longs trajets.</li>
                 <li className="flex items-start gap-2 text-sm border-l-2 border-[var(--lr-border)] pl-3">Aide à la configuration réseau, à l'accès mobile et aux mises à jour de sécurité.</li>
                 <li className="flex items-start gap-2 text-sm border-l-2 border-[var(--lr-border)] pl-3">
-                  Référence {product.default_code || product.slug}, compatibilité vérifiée{' '}
-                  {isHikvision ? "avec l'écosystème Hikvision (NVR, caméras, accessoires)." : 'avec votre infrastructure existante.'}
+                  {terminal
+                    ? 'Conseil sur les moyens d’identification disponibles selon le modèle et sur les horaires de vos équipes.'
+                    : <>Référence {reference}, compatibilité vérifiée{' '}
+                      {isHikvision ? "avec l'écosystème Hikvision (NVR, caméras, accessoires)." : 'avec votre infrastructure existante.'}</>}
                 </li>
                 <li className="flex items-start gap-2 text-sm border-l-2 border-[var(--lr-border)] pl-3">Préconisations et guides de pose rédigés par nos techniciens, pas par un robot.</li>
               </ul>
@@ -497,23 +526,23 @@ export default async function ProductDetailPage({
                 <h3 className="font-display text-lg font-bold uppercase tracking-wide text-[var(--lr-navy-900)]">Informations complémentaires</h3>
               </div>
               <dl className="space-y-0 border-t border-[var(--lr-border)]">
-                <div className="grid grid-cols-[120px_1fr] gap-3 py-3 border-b border-[var(--lr-border)]">
+                <div className="grid grid-cols-[minmax(0,120px)_minmax(0,1fr)] [overflow-wrap:anywhere] gap-3 py-3 border-b border-[var(--lr-border)]">
                   <dt className="lr-eyebrow text-[var(--lr-steel-500)]">SKU</dt>
                   <dd className="lr-mono text-sm font-semibold text-[var(--lr-navy-900)]">{product.default_code || '—'}</dd>
                 </div>
-                <div className="grid grid-cols-[120px_1fr] gap-3 py-3 border-b border-[var(--lr-border)]">
+                <div className="grid grid-cols-[minmax(0,120px)_minmax(0,1fr)] [overflow-wrap:anywhere] gap-3 py-3 border-b border-[var(--lr-border)]">
                   <dt className="lr-eyebrow text-[var(--lr-steel-500)]">Marque</dt>
                   <dd className="text-sm font-semibold text-[var(--lr-navy-900)]">{product.brand || 'Hikvision'}</dd>
                 </div>
-                <div className="grid grid-cols-[120px_1fr] gap-3 py-3 border-b border-[var(--lr-border)]">
+                <div className="grid grid-cols-[minmax(0,120px)_minmax(0,1fr)] [overflow-wrap:anywhere] gap-3 py-3 border-b border-[var(--lr-border)]">
                   <dt className="lr-eyebrow text-[var(--lr-steel-500)]">Catégorie</dt>
                   <dd className="text-sm font-semibold text-[var(--lr-navy-900)]">{categoryName || '—'}</dd>
                 </div>
-                <div className="grid grid-cols-[120px_1fr] gap-3 py-3 border-b border-[var(--lr-border)]">
+                <div className="grid grid-cols-[minmax(0,120px)_minmax(0,1fr)] [overflow-wrap:anywhere] gap-3 py-3 border-b border-[var(--lr-border)]">
                   <dt className="lr-eyebrow text-[var(--lr-steel-500)]">Support</dt>
                   <dd className="text-sm text-[var(--lr-navy-900)]">Réponse sous 24 h avec préconisation réseau</dd>
                 </div>
-                <div className="grid grid-cols-[120px_1fr] gap-3 py-3">
+                <div className="grid grid-cols-[minmax(0,120px)_minmax(0,1fr)] [overflow-wrap:anywhere] gap-3 py-3">
                   <dt className="lr-eyebrow text-[var(--lr-steel-500)]">Livraison</dt>
                   <dd className="text-sm text-[var(--lr-navy-900)]">Colis suivi à Abidjan et en région</dd>
                 </div>
@@ -556,9 +585,18 @@ export default async function ProductDetailPage({
                 <h3 className="font-display text-lg font-bold uppercase tracking-wide text-[var(--lr-navy-900)]">Pour aller plus loin</h3>
               </div>
               <p className="text-sm text-[var(--lr-steel-700)]">
-                Quelques ressources pour préparer votre projet vidéosurveillance en Côte d'Ivoire.
+                {terminal
+                  ? 'Préparez votre projet de pointage en Côte d’Ivoire.'
+                  : "Quelques ressources pour préparer votre projet vidéosurveillance en Côte d'Ivoire."}
               </p>
               <ul className="mt-4 space-y-2 text-sm">
+                {terminal && (
+                  <li>
+                    <Link href="/galon-time/installation-maintenance" className="lr-link" prefetch={false}>
+                      Installation et maintenance de pointeuses
+                    </Link>
+                  </li>
+                )}
                 <li>
                   <Link href="/blogs" className="lr-link flex items-center gap-2" prefetch={false}>
                     <span className="text-[var(--lr-orange-500)]">›</span>
@@ -581,12 +619,12 @@ export default async function ProductDetailPage({
             </div>
           </div>
         </section>
-      </main>
+      </div>
 
       {/* JSON-LD SEO */}
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData).replace(/</g, '\\u003c') }}
       />
     </div>
   );

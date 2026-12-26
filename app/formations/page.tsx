@@ -4,9 +4,9 @@ import Link from 'next/link';
 import { formations } from '@/lib/formations-data';
 
 export const metadata: Metadata = {
-  title: 'Formations — Label Retail',
+  title: 'Formations Hikvision et Galon Time à Abidjan',
   description:
-    "Formations Hikvision, LR Time, certifiantes et sur-mesure organisées par Label Retail à Abidjan et en distanciel.",
+    "Formations Hikvision, Galon Time, certifiantes et sur-mesure organisées par Label Retail à Abidjan et en distanciel.",
   alternates: { canonical: '/formations' },
 };
 
@@ -22,7 +22,7 @@ const families = [
     duration: '2 à 5 jours',
   },
   {
-    title: 'Utilisateurs LR Time',
+    title: 'Utilisateurs Galon Time',
     audience: 'Managers, RH, utilisateurs finaux',
     modules: [
       'Découverte de l\'interface et du tableau de bord',
@@ -53,40 +53,6 @@ const families = [
   },
 ];
 
-const sessions = [
-  {
-    date: '15 juin 2026',
-    title: 'Configuration HikCentral Pro',
-    family: 'Techniques Hikvision',
-    duration: '3 jours',
-    format: 'En présentiel',
-    seats: '8 places',
-  },
-  {
-    date: '22 juin 2026',
-    title: 'LR Time pour managers',
-    family: 'Utilisateurs LR Time',
-    duration: '1 jour',
-    format: 'En ligne',
-    seats: '12 places',
-  },
-  {
-    date: '5 juillet 2026',
-    title: 'Habilitation B1V/H1V',
-    family: 'Certifiantes & habilitations',
-    duration: '2 jours',
-    format: 'En présentiel',
-    seats: '10 places',
-  },
-  {
-    date: '12 juillet 2026',
-    title: 'Maintenance des caméras IP',
-    family: 'Techniques Hikvision',
-    duration: '2 jours',
-    format: 'En présentiel',
-    seats: '8 places',
-  },
-];
 
 export default function FormationsPage() {
   return (
@@ -101,7 +67,7 @@ export default function FormationsPage() {
             Formez vos équipes par des <span className="text-[var(--lr-orange-400)]">praticiens</span>, pas par des slides.
           </h1>
           <p className="mt-4 max-w-2xl text-lg text-white/70">
-            Quatre familles de formations, animées par nos ingénieurs et formateurs certifiés Hikvision et LR Time,
+            Quatre familles de formations, animées par nos ingénieurs et formateurs spécialisés en solutions Hikvision et Galon Time,
             à Abidjan ou en distanciel.
           </p>
           <div className="mt-6 flex flex-wrap gap-3">
@@ -110,7 +76,7 @@ export default function FormationsPage() {
               href="#sessions"
               className="inline-flex items-center justify-center px-6 py-3 border border-white/30 font-display text-xs font-semibold uppercase tracking-widest text-white hover:bg-white/10 transition-colors"
             >
-              Sessions ouvertes
+              Sessions sur demande
             </Link>
             <Link
               href="/contact?sujet=formation"
@@ -263,62 +229,13 @@ export default function FormationsPage() {
         </div>
       </section>
 
-      {/* Sessions */}
-      <section id="sessions" className="lr-section bg-[var(--lr-steel-50)] border-t border-[var(--lr-border)]">
+      <section id="sessions" className="lr-section bg-white border-t border-[var(--lr-border)]">
         <div className="lr-container">
-          <div className="lr-section-heading mb-10">
-            <span className="bar" />
-            <span className="lr-eyebrow text-[var(--lr-orange-700)]">Calendrier</span>
-            <h2 className="font-display text-3xl md:text-4xl font-bold uppercase tracking-tight text-[var(--lr-navy-900)]">
-              Prochaines sessions ouvertes
-            </h2>
-            <p className="mt-2 max-w-2xl text-sm text-[var(--lr-steel-700)]">
-              Inscrivez-vous en quelques clics. Les places sont limitées pour garantir la qualité pédagogique.
-            </p>
-            <p className="mt-2 max-w-2xl text-xs text-[var(--lr-steel-500)] lr-mono">
-              // Le lieu précis de la formation en présentiel vous est communiqué après inscription, via WhatsApp ou email.
-            </p>
-          </div>
-
-          <div className="border border-[var(--lr-border)] bg-white overflow-x-auto">
-            <table className="w-full text-left text-sm">
-              <thead className="bg-[var(--lr-navy-900)] text-white">
-                <tr>
-                  <th className="px-4 py-3 md:px-6 font-display uppercase tracking-widest text-xs">Date</th>
-                  <th className="px-4 py-3 md:px-6 font-display uppercase tracking-widest text-xs">Formation</th>
-                  <th className="hidden px-4 py-3 md:table-cell md:px-6 font-display uppercase tracking-widest text-xs">Famille</th>
-                  <th className="hidden px-4 py-3 md:table-cell md:px-6 font-display uppercase tracking-widest text-xs">Format</th>
-                  <th className="px-4 py-3 md:px-6 font-display uppercase tracking-widest text-xs">Action</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-[var(--lr-border)]">
-                {sessions.map((session) => (
-                  <tr key={session.title} className="hover:bg-[var(--lr-steel-50)] transition-colors">
-                    <td className="px-4 py-4 md:px-6">
-                      <div className="font-display font-bold uppercase tracking-wide text-[var(--lr-navy-900)] lr-tnum">{session.date}</div>
-                      <div className="lr-mono text-[10px] text-[var(--lr-steel-500)]">{session.duration}</div>
-                    </td>
-                    <td className="px-4 py-4 md:px-6">
-                      <div className="font-display font-semibold uppercase tracking-wide text-[var(--lr-navy-900)]">{session.title}</div>
-                      <div className="text-xs text-[var(--lr-steel-500)] md:hidden">{session.family} · {session.format}</div>
-                    </td>
-                    <td className="hidden px-4 py-4 text-[var(--lr-steel-700)] md:table-cell md:px-6">{session.family}</td>
-                    <td className="hidden px-4 py-4 text-[var(--lr-steel-700)] md:table-cell md:px-6">
-                      <div>{session.format}</div>
-                      <div className="lr-mono text-[10px] text-emerald-700">{session.seats}</div>
-                    </td>
-                    <td className="px-4 py-4 md:px-6">
-                      <Link
-                        href={`/contact?sujet=formation&session=${encodeURIComponent(session.title)}`}
-                        className="inline-flex items-center justify-center bg-[var(--lr-orange-600)] hover:bg-[var(--lr-orange-700)] px-4 py-2 font-display text-xs font-semibold uppercase tracking-widest text-white border border-[var(--lr-orange-700)] transition-colors"
-                      >
-                        S'inscrire
-                      </Link>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+          <h2 className="font-display text-3xl font-bold">Organiser une session pour vos équipes</h2>
+          <p className="my-4 max-w-2xl">Pour une formation à Abidjan ou à distance, indiquez le nombre de participants et vos dates souhaitées. Nos formateurs vous confirmeront leurs disponibilités.</p>
+          <div className="flex flex-wrap gap-4">
+            <Link href="/contact?sujet=formation" className="lr-btn-primary">Demander une date</Link>
+            <Link href="/galon-time" className="lr-btn-secondary">Découvrir Galon Time</Link>
           </div>
         </div>
       </section>

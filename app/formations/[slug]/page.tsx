@@ -122,11 +122,12 @@ export default async function FormationDetailPage(props: {
               >
                 S&apos;inscrire / Demander un devis
               </Link>
+              {slug === 'systeme-pointage' && <Link href="/galon-time" className="self-center underline text-white">Découvrir Galon Time</Link>}
               <Link
                 href="/formations#sessions"
                 className="inline-flex items-center justify-center px-6 py-3 border border-white/30 font-display text-xs font-semibold uppercase tracking-widest text-white hover:bg-white/10 transition-colors"
               >
-                Voir le calendrier
+                Demander une date
               </Link>
             </div>
           </div>
@@ -213,7 +214,7 @@ export default async function FormationDetailPage(props: {
                   </ul>
                 ) : (
                   <p className="mt-3 text-xs text-[var(--lr-steel-500)] lr-mono">
-                    // Section d&apos;ouverture — voir chapitres suivants.
+                    {'//'} Section d&apos;ouverture — voir chapitres suivants.
                   </p>
                 )}
               </div>
@@ -312,7 +313,7 @@ export default async function FormationDetailPage(props: {
               href="/formations#sessions"
               className="inline-flex items-center justify-center px-6 py-3 border border-white/30 font-display text-xs font-semibold uppercase tracking-widest text-white hover:bg-white/10 transition-colors"
             >
-              Voir les sessions ouvertes
+              Organiser une session
             </Link>
           </div>
         </div>

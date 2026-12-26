@@ -91,7 +91,7 @@ export default function CartPage() {
       'Bonjour, je souhaite commander:\n' +
       lines.join('\n') +
       `\nTotal: ${format(total)} FCFA`;
-    const url = `https://wa.me/22588899965?text=${encodeURIComponent(message)}`;
+    const url = `https://wa.me/2250788899965?text=${encodeURIComponent(message)}`;
     if (!userId) {
       localStorage.removeItem('cart');
     }
@@ -102,7 +102,7 @@ export default function CartPage() {
     }
   };
 
-  if (loading) return <p className="lr-container py-12 lr-mono text-sm text-[var(--lr-steel-500)]">// Chargement...</p>;
+  if (loading) return <p className="lr-container py-12 lr-mono text-sm text-[var(--lr-steel-500)]">{'//'} Chargement...</p>;
 
   const total = items.reduce((sum, it) => sum + (it.price ?? 0) * it.quantity, 0);
   const totalQty = items.reduce((sum, it) => sum + it.quantity, 0);
@@ -119,7 +119,7 @@ export default function CartPage() {
       <main className="lr-container py-10">
         {items.length === 0 ? (
           <div className="bg-white border border-dashed border-[var(--lr-border)] py-16 text-center">
-            <span className="lr-mono text-xs text-[var(--lr-steel-400)]">// CART_EMPTY</span>
+            <span className="lr-mono text-xs text-[var(--lr-steel-400)]">{'//'} CART_EMPTY</span>
             <p className="mt-2 font-display text-xl font-semibold uppercase tracking-wide text-[var(--lr-navy-900)]">Votre panier est vide.</p>
           </div>
         ) : (

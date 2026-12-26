@@ -5,7 +5,7 @@ import { addToCart, updateCartItem, removeFromCart } from '@/lib/cart';
 import { useState } from 'react';
 
 export default function ProductCard({ product }) {
-  const whatsappLink = `https://wa.me/22588899965?text=${encodeURIComponent(
+  const whatsappLink = `https://wa.me/2250788899965?text=${encodeURIComponent(
     `Bonjour, je souhaite acheter le produit : ${product.name} (Réf : ${product.default_code}).`
   )}`;
 

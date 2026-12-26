@@ -11,6 +11,9 @@ const nextConfig: NextConfig = {
   },
   async redirects() {
     return [
+      { source: '/lr-time', destination: '/galon-time', permanent: true },
+      { source: '/lr-time/fonctionnalites/:slug', destination: '/galon-time/fonctionnalites/:slug', permanent: true },
+      { source: '/contact', has: [{ type: 'query', key: 'sujet', value: 'demo' }], destination: '/galon-time/demande?type=demo', permanent: false },
       {
         source: '/shop/:slug',       // 🔁 ancienne structure
         destination: '/products/:slug', // ✅ nouvelle structure

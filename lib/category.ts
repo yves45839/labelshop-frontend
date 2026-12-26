@@ -1,3 +1,5 @@
+import { isTimeTerminal } from './galon-terminals';
+
 const normalizeCategory = (value: string) =>
   value
     .toLowerCase()
@@ -78,6 +80,9 @@ export function mapCategory(raw?: string): string {
 }
 
 type ProductCategoryFields = {
+  name?: string;
+  default_code?: string;
+  slug?: string;
   categ_id?: string;
   category_main?: string;
   category_sub?: string;
@@ -86,6 +91,7 @@ type ProductCategoryFields = {
 
 export function mapProductCategory(product?: ProductCategoryFields): string {
   if (!product) return 'Non classé';
+  if (isTimeTerminal(product)) return 'Controle d’acces';
   const raw =
     product.category_main ||
     product.category_sub ||

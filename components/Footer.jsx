@@ -50,6 +50,7 @@ export default function Footer() {
             <ul className="space-y-2.5 text-sm">
               <li><Link href="/" className="text-white/70 hover:text-[var(--lr-orange-400)] transition-colors flex items-center gap-2"><span className="text-[var(--lr-orange-500)]">›</span>Accueil</Link></li>
               <li><Link href="/products" className="text-white/70 hover:text-[var(--lr-orange-400)] transition-colors flex items-center gap-2"><span className="text-[var(--lr-orange-500)]">›</span>Produits</Link></li>
+              <li><Link href="/galon-time" className="text-white/70 hover:text-[var(--lr-orange-400)] transition-colors flex items-center gap-2"><span className="text-[var(--lr-orange-500)]">›</span>Galon Time</Link></li>
               <li><Link href="/about" className="text-white/70 hover:text-[var(--lr-orange-400)] transition-colors flex items-center gap-2"><span className="text-[var(--lr-orange-500)]">›</span>À propos</Link></li>
               <li><Link href="/contact" className="text-white/70 hover:text-[var(--lr-orange-400)] transition-colors flex items-center gap-2"><span className="text-[var(--lr-orange-500)]">›</span>Contact</Link></li>
             </ul>
@@ -68,7 +69,7 @@ export default function Footer() {
               </div>
               <div className="flex items-start gap-3 border-l-2 border-white/10 pl-3">
                 <dt className="lr-eyebrow text-white/50 w-16 flex-shrink-0 pt-0.5">Tél.</dt>
-                <dd className="text-white lr-mono text-xs">+225 07 888 999 65</dd>
+                <dd className="text-white lr-mono text-xs"><a href="tel:+2250788899965">+225 07 88 89 99 65</a></dd>
               </div>
               <div className="flex items-start gap-3 border-l-2 border-white/10 pl-3">
                 <dt className="lr-eyebrow text-white/50 w-16 flex-shrink-0 pt-0.5">Fixe</dt>

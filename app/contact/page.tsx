@@ -1,5 +1,6 @@
 "use client";
 
+import Link from 'next/link';
 import { FormEvent, useMemo, useState } from "react";
 
 function formatTimeslot(value: string): string {
@@ -59,7 +60,7 @@ export default function ContactPage() {
     }
 
     setError(null);
-    window.open(whatsappLink, "_blank");
+    window.open(whatsappLink, "_blank", "noopener,noreferrer");
   };
 
   return (
@@ -71,6 +72,7 @@ export default function ContactPage() {
           <p className="mt-3 text-sm text-white/70 max-w-xl">
             Remplissez le formulaire, on vous recontacte sur WhatsApp pour fixer un rendez-vous.
           </p>
+          <Link href="/galon-time/demande?type=demo" className="mt-4 inline-block underline text-white">Demander une démo Galon Time</Link>
           <div className="lr-stripe mt-6 max-w-xs" />
         </div>
       </header>
@@ -141,12 +143,12 @@ export default function ContactPage() {
                   onChange={(event) => setTimeslot(event.target.value)}
                   className="lr-input lr-mono"
                 />
-                <span className="lr-mono text-[10px] text-[var(--lr-steel-400)]">// Champ facultatif. Si vous le remplissez, choisissez un horaire ouvré.</span>
+                <span className="lr-mono text-[10px] text-[var(--lr-steel-400)]">{'//'} Champ facultatif. Si vous le remplissez, choisissez un horaire ouvré.</span>
               </label>
 
               {error && (
                 <div className="border border-rose-300 bg-rose-50 px-4 py-3">
-                  <p className="lr-mono text-xs text-rose-700">// {error}</p>
+                  <p className="lr-mono text-xs text-rose-700">{'//'} {error}</p>
                 </div>
               )}
 
@@ -155,7 +157,7 @@ export default function ContactPage() {
                   Envoyer sur WhatsApp
                 </button>
                 <p className="lr-mono text-xs text-[var(--lr-steel-500)]">
-                  // Cliquer sur ce bouton ouvre WhatsApp avec votre message prérempli, à destination du +225 07 88 89 99 65.
+                  {'//'} Cliquer sur ce bouton ouvre WhatsApp avec votre message prérempli, à destination du +225 07 88 89 99 65.
                 </p>
               </div>
             </form>

@@ -12,12 +12,12 @@ export const metadata: Metadata = {
     'alarmes intrusion Abidjan',
     'Label Retail produits',
   ],
-  alternates: { canonical: 'https://labelretail.ci/products/categories' },
+  alternates: { canonical: 'https://www.labelretail.ci/products/categories' },
   openGraph: {
     title: 'Catalogue par catégorie | Label Retail',
     description:
       "Caméras, enregistreurs, alarmes et réseau : nos solutions rangées par catégorie.",
-    url: 'https://labelretail.ci/products/categories',
+    url: 'https://www.labelretail.ci/products/categories',
     type: 'website',
   },
   twitter: {
@@ -35,7 +35,7 @@ export default function ProductsByCategoryPage() {
     name: 'Produits par catégorie',
     description:
       "Notre sélection de caméras, enregistreurs, alarmes, équipement réseau et accessoires, rangée par catégorie.",
-    url: 'https://labelretail.ci/products/categories',
+    url: 'https://www.labelretail.ci/products/categories',
     breadcrumb: {
       "@type": "BreadcrumbList",
       itemListElement: [
@@ -43,19 +43,19 @@ export default function ProductsByCategoryPage() {
           "@type": "ListItem",
           position: 1,
           name: 'Accueil',
-          item: 'https://labelretail.ci/',
+          item: 'https://www.labelretail.ci/',
         },
         {
           "@type": "ListItem",
           position: 2,
           name: 'Produits',
-          item: 'https://labelretail.ci/products',
+          item: 'https://www.labelretail.ci/products',
         },
         {
           "@type": "ListItem",
           position: 3,
           name: 'Catégories',
-          item: 'https://labelretail.ci/products/categories',
+          item: 'https://www.labelretail.ci/products/categories',
         },
       ],
     },

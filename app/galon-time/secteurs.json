@@ -1,0 +1,110 @@
+[
+  {
+    "slug": "pointeuse-biometrique-abidjan",
+    "label": "Pointeuses biométriques",
+    "title": "Installation de pointeuses biométriques à Abidjan",
+    "description": "Comparez les pointeuses à empreinte, à reconnaissance faciale ou à badge. Label Retail étudie votre site à Abidjan et prépare un devis avec Galon Time.",
+    "h1": "Quelle pointeuse choisir pour votre site à Abidjan ?",
+    "intro": "À l’heure de la relève, combien de personnes doivent pointer en même temps ? Ce chiffre compte autant que votre effectif. Label Retail vous aide à choisir les terminaux, à les installer et à exploiter les relevés dans Galon Time.",
+    "example": "Prenons un atelier de 120 salariés à Yopougon. Si 80 personnes se présentent à la même entrée en dix minutes, il faut traiter en moyenne huit passages par minute. Un essai à l’entrée permet de vérifier si un seul lecteur suffit.",
+    "steps": [
+      ["Observer les entrées", "Repérez les accès utilisés au changement d’équipe, les files d’attente et les contraintes de pose. Précisez si le lecteur sera à l’intérieur ou exposé au soleil."],
+      ["Comparer les modes de pointage", "Des gants de travail peuvent compliquer la lecture d’empreintes. Pour un lecteur facial, testez l’éclairage réel. Prévoyez aussi une solution par badge si elle convient mieux à certains postes."],
+      ["Vérifier la remontée des heures", "Lors de la mise en service, faites pointer un salarié test à l’entrée puis à la sortie. Vérifiez ensemble les heures et le site indiqués dans son relevé Galon Time."]
+    ],
+    "faq": [
+      ["Quel budget prévoir pour une pointeuse à Abidjan ?", "Le prix dépend du modèle, du nombre d’entrées et du câblage à réaliser. Demandez un devis qui distingue le matériel, la pose, la configuration et le logiciel."],
+      ["Puis-je garder ma pointeuse Hikvision ?", "Indiquez sa référence exacte et, si possible, sa version logicielle. Label Retail vérifie les possibilités de raccordement à Galon Time avant de proposer un remplacement."]
+    ]
+  },
+  {
+    "slug": "pointage-mobile",
+    "label": "Pointage mobile",
+    "title": "Pointage mobile géolocalisé en Côte d’Ivoire",
+    "description": "Organisez le pointage sur téléphone de vos équipes de chantier et de terrain en Côte d’Ivoire. Label Retail configure les zones de travail avec Galon Time.",
+    "h1": "Le pointage mobile pour vos équipes de terrain",
+    "intro": "Vos techniciens commencent la journée chez un client ou sur un chantier ? Avec Galon Time, ils peuvent enregistrer leur arrivée et leur départ sur téléphone. Le responsable consulte les heures de l’équipe sans attendre le retour des feuilles de présence.",
+    "example": "Imaginons 18 techniciens répartis sur trois chantiers à Abidjan. Six commencent à Cocody et rejoignent Marcory après le déjeuner. Leur responsable peut préparer les affectations et vérifier comment enregistrer ce changement de site pendant la démonstration.",
+    "steps": [
+      ["Délimiter la zone de travail", "Pour chaque chantier, indiquez où les équipes doivent pointer. Testez la position depuis l’entrée habituelle, surtout si le bâtiment couvre plusieurs parcelles ou si deux sites sont voisins."],
+      ["Tester avec les téléphones de l’équipe", "Vérifiez l’accès au compte, l’autorisation de localisation et la précision obtenue sur place. Montrez à chaque collaborateur comment reconnaître un pointage enregistré et signaler une difficulté."],
+      ["Prévoir les exceptions", "Désignez la personne qui vérifiera les oublis, les changements de mission et les incidents de connexion. Convenez des justificatifs à fournir pour demander une correction."]
+    ],
+    "faq": [
+      ["Peut-on garder une pointeuse au siège ?", "Oui. Vous pouvez réserver le pointage mobile aux équipes itinérantes et conserver un terminal compatible au siège. Label Retail vérifie avec vous le regroupement des relevés dans Galon Time."],
+      ["Comment tester le pointage si le GPS est imprécis ?", "Choisissez un site représentatif et essayez plusieurs emplacements avec les téléphones utilisés au quotidien. Si la position reste imprécise, étudiez un autre lieu de pointage ou un terminal fixe."]
+    ]
+  },
+  {
+    "slug": "quarts-tournants",
+    "label": "Quarts tournants",
+    "title": "Gestion des quarts tournants et du pointage en usine",
+    "description": "Préparez vos rotations en 2×8 ou 3×8, vérifiez les heures de nuit et contrôlez les relevés avant la paie avec Galon Time et Label Retail en Côte d’Ivoire.",
+    "h1": "Gérer les quarts tournants et les équipes de nuit en usine",
+    "intro": "Quand un quart commence le soir et se termine le lendemain, le service RH doit pouvoir rapprocher les deux pointages du même poste. Label Retail paramètre Galon Time à partir du cycle de votre usine et de vos règles de calcul.",
+    "example": "Dans un exemple de rotation en 3×8, les équipes prennent leur poste à 6 h, 14 h et 22 h. Pour le quart du lundi à 22 h au mardi à 6 h, vérifiez les huit heures de présence avant de tenir compte des pauses.",
+    "steps": [
+      ["Reproduire un cycle complet", "Apportez un planning qui couvre les changements d’équipe et les jours de repos. Identifiez les heures de prise de poste, les pauses prévues et les tolérances appliquées sur chaque ligne de production."],
+      ["Tester les relèves difficiles", "Simulez une sortie après minuit, une relève tardive et un remplacement au pied levé. Comparez les heures relevées avec le planning que le chef d’équipe a réellement appliqué."],
+      ["Rapprocher les relevés de la paie", "Faites vérifier une période témoin par les RH. Comparez les totaux par salarié, les heures supplémentaires retenues et les anomalies à corriger avant de transmettre les données à la paie."]
+    ],
+    "faq": [
+      ["Peut-on gérer les bureaux et la production ensemble ?", "Oui. Le personnel administratif peut suivre un horaire de journée pendant que les équipes de production tournent selon leur propre cycle dans Galon Time."],
+      ["Que fournir pour une démonstration en 2×8 ou 3×8 ?", "Un planning anonymisé et un exemple de décompte attendu suffisent pour préparer la séance. Ajoutez un cas de remplacement ou de pause de nuit pour tester vos règles particulières."]
+    ]
+  },
+  {
+    "slug": "gestion-multisite",
+    "label": "Gestion multisite",
+    "title": "Gestion multisite des présences en Côte d’Ivoire",
+    "description": "Centralisez les relevés de vos agences, magasins et dépôts en Côte d’Ivoire. Label Retail vous accompagne du premier site pilote au déploiement du réseau.",
+    "h1": "Suivre les présences de toutes vos agences",
+    "intro": "À la clôture du mois, les RH doivent souvent réunir des fichiers dont les formats varient d’une agence à l’autre. Galon Time rassemble les pointages de vos sites pour que chaque responsable vérifie son équipe avant la consolidation.",
+    "example": "Prenons un réseau de cinq magasins à Abidjan et d’un dépôt à Bouaké. Une vendeuse remplace une collègue dans deux boutiques la même semaine. Le contrôle consiste à retrouver ses heures sous un seul matricule et à distinguer les lieux de travail.",
+    "steps": [
+      ["Harmoniser les matricules", "Recensez les doublons entre agences, les employés mobiles et les mutations récentes. Choisissez un identifiant commun avant de reprendre les listes du personnel et de rattacher les terminaux."],
+      ["Répartir les responsabilités", "Précisez qui suit les retards dans chaque agence, qui corrige les oublis et qui valide la synthèse mensuelle. Testez les droits d’accès avec un profil local et un profil RH central."],
+      ["Déployer par étapes", "Commencez par deux sites aux contraintes différentes. Comparez leurs rapports sur une même période, vérifiez les changements d’affectation, puis reprenez les réglages validés pour les autres agences."]
+    ],
+    "faq": [
+      ["Faut-il équiper tous les sites de la même manière ?", "Le choix dépend des effectifs, du réseau et des équipements en place. Label Retail étudie la compatibilité des pointeuses et le recours au pointage mobile pour les petits sites."],
+      ["Comment obtenir un devis pour plusieurs villes ?", "Indiquez les villes, le nombre d’employés par établissement et les modèles de terminaux existants. Précisez les sites à ouvrir en premier pour répartir les interventions et la formation."]
+    ]
+  },
+  {
+    "slug": "agents-de-securite",
+    "label": "Agents de sécurité",
+    "title": "Pointage des agents de sécurité et suivi des relèves",
+    "description": "Suivez les prises de poste, les remplacements et les vacations de nuit de vos agents de gardiennage en Côte d’Ivoire avec Galon Time et Label Retail.",
+    "h1": "Vérifier les prises de poste de vos agents de sécurité",
+    "intro": "À chaque relève, le superviseur doit savoir quels agents ont pointé et quels postes restent à vérifier. Galon Time permet de rapprocher les heures de présence du tableau de service, y compris lorsque vos agents travaillent chez plusieurs clients.",
+    "example": "Supposons qu’un agent termine à 19 h et que son remplaçant pointe à 19 h 12. Le superviseur examine les deux relevés et contacte le chef de poste pour comprendre ces douze minutes d’écart avant de valider la vacation.",
+    "steps": [
+      ["Repérer chaque poste de garde", "Distinguez les lieux qui appartiennent au même client. L’entrée principale, le quai de livraison et le dépôt peuvent avoir des horaires et des consignes de relève différents."],
+      ["Choisir le moyen de pointage", "Pour un poste isolé, étudiez le pointage mobile dans une zone définie. Sur un site qui accueille plusieurs équipes, comparez cette option avec une pointeuse fixe à l’entrée du personnel."],
+      ["Contrôler les remplacements", "Lorsqu’un agent est remplacé, rapprochez le planning mis à jour des heures enregistrées. Le superviseur peut alors transmettre aux RH les vacations à retenir et les écarts encore à justifier."]
+    ],
+    "faq": [
+      ["Un pointage suffit-il à justifier une ronde ?", "Le relevé indique un passage à un instant donné. Si votre contrat exige un suivi des rondes ou des passages à plusieurs points de contrôle, précisez ce besoin à Label Retail pour une étude distincte."],
+      ["Comment préparer un essai avec une équipe de nuit ?", "Choisissez un site, une vacation qui passe minuit et un remplacement type. Demandez à voir les heures du titulaire et du remplaçant dans les relevés de Galon Time."]
+    ]
+  },
+  {
+    "slug": "installation-maintenance",
+    "label": "Installation et maintenance",
+    "title": "Installation et maintenance de pointeuses à Abidjan",
+    "description": "Faites installer ou vérifier vos pointeuses à Abidjan et en Côte d’Ivoire. Label Retail contrôle les connexions, les horaires et les relevés dans Galon Time.",
+    "h1": "Installer ou remettre en service vos pointeuses",
+    "intro": "Une pointeuse accepte les badges, mais les heures manquent au service RH ? Label Retail vérifie le terminal, sa connexion et la réception des pointages dans Galon Time. Pour une nouvelle installation, l’équipe prépare aussi la prise en main par vos responsables.",
+    "example": "Imaginons un entrepôt équipé de trois pointeuses. Depuis lundi, seules deux transmettent les heures. En comparant un passage test sur chaque appareil avec les relevés reçus, le technicien peut cibler ses vérifications sur le terminal concerné.",
+    "steps": [
+      ["Préparer l’intervention", "Relevez le modèle, l’emplacement et le mode de connexion de chaque appareil. Pour un incident, indiquez la date du dernier relevé correct et précisez si le problème touche tous les salariés ou quelques badges."],
+      ["Vérifier le parcours d’un pointage", "Le technicien contrôle l’alimentation, l’heure du terminal et la liaison réseau. Avec un compte de test, il compare l’heure affichée sur place et celle qui apparaît dans le rapport."],
+      ["Organiser le suivi", "Définissez avec le responsable du site les contrôles réguliers, les personnes à contacter et les informations à transmettre en cas de panne. Prévoyez une démonstration de ces vérifications pour l’équipe RH."]
+    ],
+    "faq": [
+      ["Pouvez-vous reprendre une installation existante ?", "Label Retail évalue d’abord les modèles, leur état et les possibilités de connexion à Galon Time. Vous pouvez demander un chiffrage séparé pour la remise en service et le matériel à remplacer."],
+      ["Que faut-il envoyer pour demander un diagnostic ?", "Communiquez la ville, le nombre d’appareils, leurs références et le symptôme observé. Si vous joignez une photo, masquez les noms, les numéros de badge et les codes d’accès."]
+    ]
+  }
+]

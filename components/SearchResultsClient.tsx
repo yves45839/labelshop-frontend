@@ -90,7 +90,7 @@ export default function SearchResultsClient({
   const enhancedProducts = products.map((product) => {
     const imageUrl = getImageUrl(product);
     const reference = product.default_code?.trim() || 'NC';
-    const whatsappLink = `https://wa.me/22588899965?text=${encodeURIComponent(
+    const whatsappLink = `https://wa.me/2250788899965?text=${encodeURIComponent(
       `Bonjour Label Retail, je m'intéresse au produit ${product.name} (Réf : ${reference}). Pouvez-vous m'en dire plus ?`
     )}`;
     const handleAdd = async () => {
@@ -200,7 +200,7 @@ export default function SearchResultsClient({
         </section>
       ) : (
         <section className="bg-white border border-dashed border-[var(--lr-border)] p-10 text-center">
-          <span className="lr-mono text-xs text-[var(--lr-orange-600)]">// NO_MATCH</span>
+          <span className="lr-mono text-xs text-[var(--lr-orange-600)]">{'//'} NO_MATCH</span>
           <p className="mt-2 font-display text-xl font-bold uppercase tracking-wide text-[var(--lr-navy-900)]">Rien ne correspond à «{query}»</p>
           <p className="mt-2 text-sm text-[var(--lr-steel-700)]">
             {showingFallbackSuggestions
@@ -281,7 +281,7 @@ export default function SearchResultsClient({
                 reference={product.default_code?.trim() || 'NC'}
                 slug={product.slug}
                 price={product.list_price}
-                whatsappLink={`https://wa.me/22588899965?text=${encodeURIComponent(
+                whatsappLink={`https://wa.me/2250788899965?text=${encodeURIComponent(
                   `Bonjour Label Retail, je m'intéresse au produit ${product.name} (Réf : ${product.default_code?.trim() || 'NC'}). Pouvez-vous m'en dire plus ?`
                 )}`}
                 onAddToCart={async () =>

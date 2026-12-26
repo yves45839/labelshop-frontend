@@ -41,7 +41,7 @@ export default function HomePageClient() {
     { src: "/images/energie_solaire.jpg", desc: "Énergie solaire pour faire tourner vos équipements sans coupure." },
     { src: "/images/ipbx.jpg", desc: "Standard IPBX pour gérer vos communications internes." },
     { src: "/images/portail_motorise.jpg", desc: "Motorisation de portails, pour ouvrir vos sites sans descendre de voiture." },
-    { src: "/images/temps_presence.jpg", desc: "Suivi des présences et des absences avec LR Time." },
+    { src: "/images/temps_presence.jpg", desc: "Suivi des présences et des absences avec Galon Time." },
     { src: "/images/videosurveillance.jpg", desc: "Vidéosurveillance HD, en direct sur votre téléphone." },
   ];
 
@@ -58,26 +58,26 @@ export default function HomePageClient() {
     {
       key: "services",
       title: "Services & Intégration",
-      tagline: "De l'étude au câblage, du déploiement à la supervision 24/7. On vous livre clé en main.",
+      tagline: "De l'étude au câblage, du déploiement à la supervision 24/7. Nous livrons une installation clé en main.",
       cta: "Demander un devis",
       href: "/contact?sujet=devis",
       icon: FaTools,
       accent: "amber",
     },
     {
-      key: "lrtime",
-      title: "LR Time",
-      tagline: "Notre logiciel de pointage et de gestion du temps, développé à Abidjan pour les entreprises ivoiriennes.",
-      cta: "Voir une démo",
-      href: "/lr-time",
+      key: "galontime",
+      title: "Galon Time",
+      tagline: "Pointage sur mobile ou pointeuse, quarts de nuit et suivi des présences sur plusieurs sites.",
+      cta: "Découvrir Galon Time",
+      href: "/galon-time",
       icon: FaClock,
       accent: "indigo",
     },
     {
       key: "formations",
       title: "Formations",
-      tagline: "Techniques Hikvision, prise en main de LR Time, parcours certifiants et programmes sur mesure.",
-      cta: "Voir les sessions",
+      tagline: "Techniques Hikvision, prise en main de Galon Time, parcours certifiants et programmes sur mesure.",
+      cta: "Voir les formations",
       href: "/formations",
       icon: FaGraduationCap,
       accent: "amber",
@@ -87,14 +87,13 @@ export default function HomePageClient() {
   const trustStats = [
     { value: "12 ans", label: "à installer du Hikvision en Côte d'Ivoire" },
     { value: "350+", label: "sites sécurisés" },
-    { value: "40+", label: "entreprises sur LR Time" },
     { value: "600+", label: "professionnels formés" },
   ];
 
   const lrTimeBenefits = [
-    "Pointage par empreinte, badge ou mobile, mis à jour en temps réel.",
-    "Calcul des heures, suivi des congés et exports paie automatisés.",
-    "Hébergé en Côte d'Ivoire, aligné sur la réglementation locale.",
+    "Pointage sur téléphone ou sur terminal compatible.",
+    "Quarts en 2×8 ou 3×8, absences et relevés pour la paie.",
+    "Installation, formation et assistance par Label Retail à Abidjan.",
   ];
 
   const trainingFamilies = [
@@ -103,7 +102,7 @@ export default function HomePageClient() {
       description: "Installation, configuration et maintenance de la vidéosurveillance et du contrôle d'accès.",
     },
     {
-      title: "Utilisateurs LR Time",
+      title: "Utilisateurs Galon Time",
       description: "Prise en main du logiciel pour les managers, les RH et les utilisateurs finaux.",
     },
     {
@@ -117,9 +116,9 @@ export default function HomePageClient() {
   ];
 
   const upcomingSessions = [
-    { date: "15 juin", title: "Configuration HikCentral Pro", duration: "3 jours", location: "Plateau, Abidjan" },
-    { date: "22 juin", title: "LR Time pour managers", duration: "1 jour", location: "En ligne" },
-    { date: "5 juillet", title: "Habilitation B1V/H1V", duration: "2 jours", location: "Marcory, Abidjan" },
+    { date: "Sur demande", title: "Configuration HikCentral Pro", duration: "3 jours", location: "Plateau, Abidjan" },
+    { date: "Sur demande", title: "Galon Time pour managers", duration: "1 jour", location: "En ligne" },
+    { date: "Sur demande", title: "Habilitation B1V/H1V", duration: "2 jours", location: "Marcory, Abidjan" },
   ];
 
   const pillars = [
@@ -183,15 +182,15 @@ export default function HomePageClient() {
                 former vos techniciens.
               </h1>
               <p className="max-w-xl text-base md:text-lg text-[var(--lr-steel-700)] leading-relaxed">
-                On installe vos caméras Hikvision, on développe <strong className="text-[var(--lr-navy-900)]">LR Time</strong> pour gérer vos pointages,
-                et on forme vos équipes. Quatre métiers, une seule équipe, à vos côtés sur le terrain.
+                Depuis Abidjan, nous installons vos caméras Hikvision et déployons <strong className="text-[var(--lr-navy-900)]">Galon Time</strong> pour gérer vos pointages,
+                de la configuration des pointeuses à la formation de vos équipes.
               </p>
               <div className="flex flex-wrap items-center gap-3 pt-2">
                 <Link href="/products" className="lr-btn-primary">
                   Voir nos solutions
                 </Link>
-                <Link href="/lr-time" className="lr-btn-secondary">
-                  Découvrir LR Time
+                <Link href="/galon-time" className="lr-btn-secondary">
+                  Découvrir Galon Time
                 </Link>
                 <Link
                   href="/formations"
@@ -211,7 +210,7 @@ export default function HomePageClient() {
                 </div>
                 <div className="flex items-center gap-2">
                   <span className="w-2 h-2 bg-[var(--lr-navy-800)]" />
-                  <span className="lr-eyebrow text-[var(--lr-steel-700)]">Hébergé en CI</span>
+                  <span className="lr-eyebrow text-[var(--lr-steel-700)]">Équipe à Abidjan</span>
                 </div>
               </div>
             </div>
@@ -249,7 +248,7 @@ export default function HomePageClient() {
                         <div className="absolute w-px h-8 bg-[var(--lr-orange-500)]/80" />
                       </div>
                       <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/90 to-transparent p-3">
-                        <span className="lr-mono text-[10px] text-[var(--lr-orange-400)]">// {String(index + 1).padStart(2,'0')}</span>
+                        <span className="lr-mono text-[10px] text-[var(--lr-orange-400)]">{'//'} {String(index + 1).padStart(2,'0')}</span>
                         <p className="text-xs md:text-sm font-medium text-white mt-0.5">{slide.desc}</p>
                       </div>
                     </motion.div>
@@ -268,7 +267,7 @@ export default function HomePageClient() {
       {/* ───────────── 2. Bandeau de réassurance ───────────── */}
       <section className="bg-[var(--lr-navy-900)] text-white border-y border-[var(--lr-orange-500)]">
         <div className="lr-container py-10">
-          <div className="grid grid-cols-2 md:grid-cols-4 divide-x divide-white/10">
+          <div className="grid grid-cols-1 sm:grid-cols-3 sm:divide-x divide-white/10">
             {trustStats.map((stat, i) => (
               <div key={stat.label} className={`px-4 py-2 ${i === 0 ? 'pl-0' : ''}`}>
                 <div className="font-display text-3xl md:text-4xl font-bold text-[var(--lr-orange-400)] lr-tnum leading-none">
@@ -347,22 +346,21 @@ export default function HomePageClient() {
         </div>
       </section>
 
-      {/* ───────────── 4. Spotlight LR Time ───────────── */}
+      {/* ───────────── 4. Spotlight Galon Time ───────────── */}
       <section className="lr-section bg-[var(--lr-steel-50)] border-y border-[var(--lr-border)]">
         <div className="lr-container">
           <div className="grid items-center gap-10 lg:grid-cols-2 bg-[var(--lr-navy-900)] border border-[var(--lr-navy-800)] shadow-2xl">
             <div className="space-y-6 text-white p-8 md:p-12">
               <div className="flex items-center gap-3">
-                <span className="lr-mono text-[10px] text-[var(--lr-orange-400)]">// MODULE 03</span>
+                <span className="lr-mono text-[10px] text-[var(--lr-orange-400)]">{'//'} MODULE 03</span>
                 <span className="h-px flex-1 bg-white/10" />
               </div>
-              <span className="lr-eyebrow text-[var(--lr-orange-400)]">Notre logiciel maison</span>
+              <span className="lr-eyebrow text-[var(--lr-orange-400)]">Solution intégrée par Label Retail</span>
               <h2 className="font-display text-3xl md:text-4xl font-bold uppercase leading-[1.05] tracking-tight">
-                LR Time, le pointage et la gestion du temps adaptés à votre réalité.
+                Galon Time, logiciel de pointage en Côte d’Ivoire
               </h2>
               <p className="text-base text-white/70 leading-relaxed max-w-md">
-                Pointages, congés, heures supplémentaires, exports paie : tout se pilote depuis votre navigateur,
-                en temps réel, sur tous vos sites.
+                Retrouvez les heures de vos équipes sur un même écran, du siège aux chantiers. Vérifiez les retards et les heures supplémentaires avant de préparer la paie.
               </p>
               <ul className="space-y-3">
                 {lrTimeBenefits.map((benefit) => (
@@ -373,14 +371,14 @@ export default function HomePageClient() {
                 ))}
               </ul>
               <div className="flex flex-wrap items-center gap-3 pt-3">
-                <Link href="/contact?sujet=demo" className="lr-btn-primary">
+                <Link href="/galon-time/demande?type=demo" className="lr-btn-primary">
                   Demander une démo gratuite
                 </Link>
                 <Link
-                  href="/lr-time"
+                  href="/galon-time"
                   className="inline-flex items-center justify-center px-6 py-3 border border-white/30 font-display text-xs font-semibold uppercase tracking-widest text-white hover:bg-white/10 transition-colors"
                 >
-                  En savoir plus
+                  Explorer les fonctionnalités
                 </Link>
               </div>
             </div>
@@ -391,7 +389,7 @@ export default function HomePageClient() {
                   <span className="h-2 w-2 bg-rose-400" />
                   <span className="h-2 w-2 bg-amber-400" />
                   <span className="h-2 w-2 bg-emerald-400" />
-                  <span className="ml-2 lr-mono text-[10px] text-white/60">app.lr-time.ci</span>
+                  <span className="ml-2 lr-mono text-[10px] text-white/60">Galon Time · Exemple</span>
                 </div>
                 <div className="p-4 space-y-3">
                   <div className="flex items-center justify-between bg-white/5 border border-white/10 p-3 text-xs">
@@ -454,7 +452,7 @@ export default function HomePageClient() {
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             {products.length === 0 && (
               <div className="col-span-full border border-dashed border-[var(--lr-border)] bg-[var(--lr-steel-50)] p-10 text-center text-sm text-[var(--lr-steel-700)]">
-                <span className="lr-mono">// </span>On charge la sélection du moment…
+                <span className="lr-mono">{'//'} </span>On charge la sélection du moment…
               </div>
             )}
             {products.map((product) => {
@@ -508,7 +506,7 @@ export default function HomePageClient() {
                 </h2>
               </div>
               <p className="mt-4 text-sm text-[var(--lr-steel-700)]">
-                Quatre familles de formations, animées par des formateurs Hikvision et LR Time certifiés.
+                Quatre familles de formations, animées par des spécialistes Hikvision et Galon Time.
                 À Abidjan ou en visio.
               </p>
             </div>
@@ -542,9 +540,9 @@ export default function HomePageClient() {
           <div className="mt-10 bg-white border border-[var(--lr-border)] p-6 md:p-8">
             <div className="flex items-center gap-3 pb-4 border-b border-[var(--lr-border)]">
               <FaCalendarAlt className="text-[var(--lr-orange-600)]" />
-              <h3 className="font-display text-lg font-bold uppercase tracking-wide text-[var(--lr-navy-900)]">Prochaines sessions ouvertes</h3>
+              <h3 className="font-display text-lg font-bold uppercase tracking-wide text-[var(--lr-navy-900)]">Formations sur demande</h3>
               <span className="ml-auto lr-mono text-[10px] text-[var(--lr-steel-400)]">
-                {upcomingSessions.length} sessions
+                {upcomingSessions.length} programmes
               </span>
             </div>
             <ul className="divide-y divide-[var(--lr-border)]">
@@ -567,7 +565,7 @@ export default function HomePageClient() {
             </ul>
             <div className="mt-6">
               <Link href="/formations" className="lr-btn-primary">
-                S'inscrire à une session
+                Préparer ma formation
                 <FaArrowRight className="text-[10px] ml-1" />
               </Link>
             </div>
@@ -627,7 +625,7 @@ export default function HomePageClient() {
           <div className="grid gap-px bg-white/10 md:grid-cols-2 max-w-5xl mx-auto border border-white/10">
             <div className="bg-[var(--lr-navy-900)] p-8 md:p-10 space-y-4 relative">
               <span className="absolute top-0 left-0 h-1 w-16 bg-[var(--lr-orange-500)]" />
-              <span className="lr-mono text-[10px] text-[var(--lr-orange-400)]">// 01 — DEVIS</span>
+              <span className="lr-mono text-[10px] text-[var(--lr-orange-400)]">{'//'} 01 — DEVIS</span>
               <div className="flex h-12 w-12 items-center justify-center bg-[var(--lr-orange-600)] text-white">
                 <FaTools />
               </div>
@@ -644,17 +642,17 @@ export default function HomePageClient() {
 
             <div className="bg-[var(--lr-navy-900)] p-8 md:p-10 space-y-4 relative">
               <span className="absolute top-0 left-0 h-1 w-16 bg-[var(--lr-orange-500)]" />
-              <span className="lr-mono text-[10px] text-[var(--lr-orange-400)]">// 02 — DÉMO</span>
+              <span className="lr-mono text-[10px] text-[var(--lr-orange-400)]">{'//'} 02 — DÉMO</span>
               <div className="flex h-12 w-12 items-center justify-center bg-[var(--lr-orange-600)] text-white">
                 <FaClock />
               </div>
-              <h2 className="font-display text-2xl font-bold uppercase tracking-tight">Vous voulez tester LR Time ?</h2>
+              <h2 className="font-display text-2xl font-bold uppercase tracking-tight">Vous voulez tester Galon Time ?</h2>
               <p className="text-sm text-white/70 leading-relaxed">
-                Une démo de 30 min, avec des cas concrets de votre secteur. Réservez un créneau, on s'occupe du reste.
+                Découvrez le pointage mobile, les rotations et les rapports de présence lors d’une démo de 30 minutes.
               </p>
               <div className="pt-2">
-                <Link href="/contact?sujet=demo" className="lr-btn-primary">
-                  Réserver une démo
+                <Link href="/galon-time/demande?type=demo" className="lr-btn-primary">
+                  Demander une démo
                 </Link>
               </div>
             </div>

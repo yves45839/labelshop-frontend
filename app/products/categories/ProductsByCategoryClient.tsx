@@ -52,7 +52,7 @@ export default function ProductsByCategoryClient() {
   if (isLoading) {
     return (
       <div className="lr-container py-24 text-center">
-        <span className="lr-mono text-xs text-[var(--lr-orange-600)]">// LOADING</span>
+        <span className="lr-mono text-xs text-[var(--lr-orange-600)]">{'//'} LOADING</span>
         <p className="font-display text-2xl font-bold uppercase tracking-wide text-[var(--lr-navy-900)] mt-3">On charge le catalogue…</p>
       </div>
     );
@@ -82,7 +82,7 @@ export default function ProductsByCategoryClient() {
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             {grouped[category].map((product) => {
               const imageUrl = `${apiUrl(product.image_1024 || '')}?t=${Date.now()}`;
-              const whatsappLink = `https://wa.me/22588899965?text=${encodeURIComponent(
+              const whatsappLink = `https://wa.me/2250788899965?text=${encodeURIComponent(
                 `Bonjour Label Retail, je m'intéresse au produit ${product.name} (Réf : ${product.default_code}). Pouvez-vous m'en dire plus ?`
               )}`;
               const handleAdd = async () => {

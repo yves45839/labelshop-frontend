@@ -4,7 +4,7 @@ import { apiUrl } from '@/lib/api';
 export const revalidate = 0;
 
 export async function GET() {
-  const baseUrl = 'https://labelretail.ci';
+  const baseUrl = 'https://www.labelretail.ci';
 
   try {
     const res = await fetch(apiUrl('/products/get-products'), {

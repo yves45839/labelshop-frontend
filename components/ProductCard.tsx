@@ -1,6 +1,7 @@
 "use client";
 import Image from "next/image";
 import Link from "next/link";
+import { isTimeTerminal } from "@/lib/galon-terminals";
 import { FaWhatsapp, FaShoppingCart } from "react-icons/fa";
 
 interface ProductCardProps {
@@ -29,7 +30,7 @@ export default function ProductCard({
       itemType="https://schema.org/Product"
     >
       <meta itemProp="sku" content={reference} />
-      <link itemProp="url" href={whatsappLink} />
+      <link itemProp="url" href={`https://www.labelretail.ci/products/${slug}`} />
 
       {/* Header technique : référence + statut */}
       <div className="flex items-center justify-between border-b border-[var(--lr-border)] bg-[var(--lr-steel-50)] px-4 py-2">
@@ -79,12 +80,23 @@ export default function ProductCard({
               itemType="https://schema.org/Offer"
             >
               <meta itemProp="priceCurrency" content="XOF" />
-              <span itemProp="price">{price.toLocaleString()}</span>
+              <meta itemProp="price" content={String(price)} />
+              <span>{price.toLocaleString()}</span>
               <span className="text-xs font-normal text-[var(--lr-steel-500)] ml-1.5 tracking-wider">FCFA</span>
             </div>
           </div>
         </div>
       </Link>
+
+      {isTimeTerminal({ name, default_code: reference, slug }) && (
+        <Link
+          href="/galon-time"
+          prefetch={false}
+          className="block border-t border-[var(--lr-border)] px-4 py-3 text-sm font-semibold text-[var(--lr-orange-700)] hover:underline"
+        >
+          Suivi des présences avec Galon Time <span aria-hidden="true">→</span>
+        </Link>
+      )}
 
       {/* Actions */}
       <div className="grid grid-cols-2 border-t border-[var(--lr-border)]">

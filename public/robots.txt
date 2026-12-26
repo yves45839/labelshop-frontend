@@ -1,4 +1,4 @@
 User-agent: *
 Disallow:
 
-Sitemap: https://labelretail.ci/sitemap.xml
+Sitemap: https://www.labelretail.ci/sitemap.xml

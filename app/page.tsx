@@ -1,71 +1,30 @@
 import type { Metadata } from 'next';
 import HomePageClient from '@/components/HomePageClient';
 
+const title = 'Hikvision et pointage Galon Time en Côte d’Ivoire';
+const description = 'Intégrateur à Abidjan, Label Retail installe la vidéosurveillance, le contrôle d’accès et les pointeuses Hikvision. Découvrez le logiciel de pointage Galon Time.';
+const url = 'https://www.labelretail.ci/';
 export const metadata: Metadata = {
-  title: "Label Retail | Intégrateur Hikvision et sécurité électronique en Côte d'Ivoire",
-  description:
-    "Label Retail installe et maintient la vidéosurveillance, le contrôle d'accès et les alarmes Hikvision en Côte d'Ivoire. Pilotez vos sites depuis votre téléphone ou votre poste.",
-  keywords: [
-    "Hikvision Côte d'Ivoire",
-    'intégrateur Hikvision Abidjan',
-    'sécurité électronique Côte d\'Ivoire',
-    'installation vidéosurveillance Abidjan',
-    'systèmes de contrôle d\'accès',
-    'domotique professionnelle',
-    'Label Retail',
-  ],
-  alternates: { canonical: 'https://labelretail.ci/' },
-  openGraph: {
-    title: "Label Retail | Hikvision et sécurité électronique en Côte d'Ivoire",
-    description:
-      "Installation certifiée Hikvision : caméras, alarmes et solutions connectées, partout en Côte d'Ivoire.",
-    url: 'https://labelretail.ci/',
-    type: 'website',
-    locale: 'fr_FR',
-  },
-  twitter: {
-    card: 'summary',
-    title: "Label Retail | Intégrateur Hikvision en Côte d'Ivoire",
-    description: "Conseil, installation et maintenance de vos systèmes de sécurité Hikvision en Côte d'Ivoire.",
-  },
-  robots: { index: true, follow: true },
+  title,description,alternates:{canonical:url},
+  openGraph:{title,description,url,type:'website',locale:'fr_CI',siteName:'Label Retail',images:[url+'images/temps_presence.jpg']},
+  twitter:{card:'summary_large_image',title,description,images:[url+'images/temps_presence.jpg']},
+  robots:{index:true,follow:true},
 };
 
 export default function Home() {
   const organizationSchema = {
-    "@context": "https://schema.org",
-    "@type": "LocalBusiness",
-    name: 'Label Retail',
-    url: 'https://labelretail.ci/',
-    image: 'https://labelretail.ci/logo.png',
-    telephone: '+2250788899965',
-    address: {
-      "@type": "PostalAddress",
-      addressCountry: 'CI',
-      addressLocality: 'Abidjan',
-      addressRegion: 'Lagunes',
-      streetAddress: 'Côte d\'Ivoire',
-    },
-    areaServed: 'CI',
-    openingHours: 'Mo-Fr 08:00-18:00',
-    sameAs: [
-      'https://www.facebook.com/labelretail',
-      'https://www.linkedin.com/company/labelretail',
+    '@context':'https://schema.org','@type':'LocalBusiness','@id':url+'#label-retail',
+    name:'Label Retail',url,image:url+'images/lr.png',telephone:'+2250788899965',email:'info@label-ci.com',
+    address:{'@type':'PostalAddress',addressCountry:'CI',addressLocality:'Abidjan'},
+    areaServed:{'@type':'Country',name:'Côte d’Ivoire'},
+    openingHours:'Mo-Fr 08:30-17:00',
+    makesOffer:[
+      {'@type':'Offer',url:url+'products',category:'Sécurité électronique'},
+      {'@type':'Offer',url:url+'galon-time',itemOffered:{'@type':'Service','@id':url+'galon-time#service',name:'Installation et accompagnement Galon Time'}}
     ],
-    makesOffer: {
-      "@type": "Offer",
-      url: 'https://labelretail.ci/products',
-      category: 'Sécurité électronique',
-    },
   };
-
-  return (
-    <>
-      <HomePageClient />
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationSchema) }}
-      />
-    </>
-  );
+  return <>
+    <HomePageClient />
+    <script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(organizationSchema)}} />
+  </>;
 }

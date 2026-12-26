@@ -39,11 +39,20 @@ export default function Navbar() {
   const [user, setUser] = useState<any>(null);
   const [cartCount, setCartCount] = useState(0);
   const [collapsed, setCollapsed] = useState(false);
+  const [expanded, setExpanded] = useState(false);
   const router = useRouter();
   const pathname = usePathname();
 
+  useEffect(() => { setExpanded(false); }, [pathname]);
+
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
+    if (/^(?:galon[ -]?time|lr[ -]?time|logiciel de pointage|pointage)$/i.test(searchQuery.trim())) {
+      router.push('/galon-time');
+      setSearchQuery('');
+      setSuggestions([]);
+      return;
+    }
     if (searchQuery.trim()) {
       router.push(`/search?q=${encodeURIComponent(searchQuery)}`);
       setSearchQuery('');
@@ -130,7 +139,7 @@ const navLinks: {
 }[] = [
   { href: '/', label: 'ACCUEIL', icon: <FaHome /> },
   { href: '/products', label: 'PRODUITS', icon: <FaBoxOpen /> },
-  { href: '/lr-time', label: 'LR TIME', icon: <FaClock /> },
+  { href: '/galon-time', label: 'GALON TIME', icon: <FaClock /> },
   { href: '/formations', label: 'FORMATIONS', icon: <FaGraduationCap /> },
   { href: '/cart', label: 'PANIER', icon: <FaShoppingCart />, showCount: true },
   { href: '/orders', label: 'COMMANDES', icon: <FaClipboardList /> },
@@ -156,7 +165,7 @@ const navLinks: {
     >
       {/* Top bar industrielle : contact + statut */}
       {!collapsed && (
-        <div className="bg-[var(--lr-navy-900)] text-white/90 text-[11px]">
+        <div className="hidden sm:block bg-[var(--lr-navy-900)] text-white/90 text-[11px]">
           <div className="lr-container flex items-center justify-between py-1.5">
             <div className="flex items-center gap-4">
               <span className="lr-mono tracking-wider hidden sm:inline">+225 27 21 58 56 77</span>
@@ -173,7 +182,7 @@ const navLinks: {
       {/* Bande hachurée fine */}
       <div className="lr-stripe" />
 
-      <div className={`lr-container flex flex-wrap items-center gap-4 md:flex-nowrap md:gap-6 ${collapsed ? 'py-2' : 'py-4'}`}>
+      <div className={`lr-container flex flex-wrap items-center gap-x-3 gap-y-1 ${collapsed ? 'pt-1' : 'pt-3'}`}>
         {/* Logo */}
         <Link href="/" className="flex items-center gap-3 md:flex-shrink-0 group">
           <div className="relative w-10 h-10 border border-[var(--lr-navy-800)] bg-white flex items-center justify-center">
@@ -185,31 +194,34 @@ const navLinks: {
               className="object-contain"
             />
           </div>
-          <div className={`hidden sm:flex flex-col leading-none ${collapsed ? 'opacity-0 w-0 overflow-hidden' : ''}`}>
+          <div className="hidden sm:flex flex-col leading-none">
             <span className="font-display text-lg font-bold tracking-wide text-[var(--lr-navy-900)] uppercase">
               LABEL RETAIL
             </span>
             <span className="lr-eyebrow text-[var(--lr-orange-600)] mt-0.5">
-              Sécurité · Télécom · LR Time
+              Sécurité · Pointage
             </span>
           </div>
         </Link>
 
         {/* Navigation centrale */}
-        <nav className="order-3 flex w-full flex-wrap justify-center md:order-2 md:flex-1 md:flex-nowrap md:overflow-x-auto">
-          {navLinks.map(({ href, label, icon, showCount }) => {
-            const active = pathname === href;
+        <nav className="order-3 flex w-full flex-wrap items-center justify-between sm:justify-center md:justify-between">
+          {navLinks.map(({ href, label, icon, showCount }, index) => {
+            const active = pathname === href || (href === '/galon-time' && pathname.startsWith('/galon-time/'));
             return (
               <Link
                 key={href}
                 href={href}
-                className={`group relative flex items-center gap-1.5 px-3 py-2 font-display text-[13px] font-semibold tracking-wider uppercase transition-colors border-b-2 ${
+                aria-label={label}
+                aria-current={pathname === href ? 'page' : undefined}
+                onClick={() => setExpanded(false)}
+                className={`group relative ${index > 2 && !expanded ? 'hidden md:flex' : 'flex'} items-center gap-1 px-0.5 py-3 sm:px-2 md:px-1 font-display text-xs lg:text-[13px] font-semibold tracking-wider uppercase transition-colors border-b-2 ${
                   active
                     ? 'border-[var(--lr-orange-500)] text-[var(--lr-navy-900)]'
                     : 'border-transparent text-[var(--lr-steel-700)] hover:text-[var(--lr-navy-900)] hover:border-[var(--lr-steel-300)]'
                 }`}
               >
-                <span className="relative text-[var(--lr-orange-600)]">
+                <span className="relative hidden min-[370px]:inline md:hidden lg:inline text-[var(--lr-orange-600)]">
                   {icon}
                   {showCount && cartCount > 0 && (
                     <span className="absolute -top-2 -right-3 bg-[var(--lr-orange-600)] text-white text-[10px] font-bold lr-mono w-4 h-4 flex items-center justify-center">
@@ -217,19 +229,21 @@ const navLinks: {
                     </span>
                   )}
                 </span>
-                <span className={`${collapsed ? 'hidden lg:inline' : ''}`}>
+                <span>
                   {label}
                 </span>
               </Link>
             );
           })}
+          <button type="button" className="inline-flex items-center gap-1 py-3 px-1 md:hidden text-xs font-bold uppercase text-[var(--lr-orange-600)]"
+            aria-expanded={expanded} onClick={() => setExpanded(!expanded)}>
+            {expanded ? 'Fermer' : 'Plus'} <span aria-hidden="true">{expanded ? '−' : '+'}</span>
+          </button>
         </nav>
 
         {/* Zone de recherche */}
         <div
-          className={`relative order-2 w-full md:order-3 md:w-auto md:max-w-md md:flex-shrink-0 ${
-            collapsed ? 'md:max-w-xs' : ''
-          }`}
+          className="relative order-2 ml-auto min-w-0 flex-1 max-w-md"
         >
           <form
             onSubmit={handleSearch}
@@ -241,8 +255,8 @@ const navLinks: {
               autoComplete="off"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Rechercher un produit, une référence…"
-              className="w-full bg-transparent px-3 py-2 text-sm text-[var(--lr-navy-900)] placeholder:text-[var(--lr-steel-400)] focus:outline-none"
+              aria-label="Rechercher un produit ou Galon Time" placeholder="Produit ou référence"
+              className="min-w-0 w-full bg-transparent px-2 py-2 text-base sm:text-sm text-[var(--lr-navy-900)] placeholder:text-[var(--lr-steel-400)] focus:outline-none"
             />
             <button
               type="submit"
